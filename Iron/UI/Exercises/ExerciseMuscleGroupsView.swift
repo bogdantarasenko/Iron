@@ -17,11 +17,11 @@ struct ExerciseMuscleGroupsView : View {
         let muscleGroup = exercises.first?.muscleGroup ?? ""
         return NavigationLink(destination:
             ExercisesView(exercises: exercises)
-                .navigationTitle(Text(muscleGroup.capitalized))
+                .navigationTitle(Text(muscleGroup.capitalized.localized))
                 .navigationBarTitleDisplayMode(.inline)
         ) {
             HStack {
-                Text(muscleGroup.capitalized)
+                Text(muscleGroup.capitalized.localized)
                 Spacer()
                 Text("(\(exercises.count))")
                     .foregroundColor(.secondary)

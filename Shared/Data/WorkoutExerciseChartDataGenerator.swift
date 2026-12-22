@@ -61,13 +61,13 @@ enum WorkoutExerciseChartData {
         var title: String {
             switch self {
             case .oneRM:
-                return "Estimated 1RM"
+                return "Estimated 1RM".localized
             case .totalWeight:
-                return "Total Weight"
+                return "Total Weight".localized
             case .totalSets:
-                return "Total Sets"
+                return "Total Sets".localized
             case .totalRepetitions:
-                return "Total Repetitions"
+                return "Total Repetitions".localized
             }
         }
     }
@@ -81,13 +81,13 @@ enum WorkoutExerciseChartData {
         var title: String {
             switch self {
             case .month:
-                return "Month"
+                return "Month".localized
             case .threeMonths:
-                return "3 Months"
+                return "3 Months".localized
             case .year:
-                return "Year"
+                return "Year".localized
             case .all:
-                return "All"
+                return "All".localized
             }
         }
         

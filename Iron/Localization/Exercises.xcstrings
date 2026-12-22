@@ -1,0 +1,1766 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Air Bike": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Велосипед"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Arnold Press": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим Арнольда"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Barbell (Close Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: штанга (узкий хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Barbell (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: штанга (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Barbell (Decline, Wide Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: штанга (с отрицательным наклоном, широкий хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Barbell (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: штанга (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Barbell (Reverse, Triceps)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: штанга (обратный хват, на трицепс)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Barbell (Wide Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: штанга (широкий хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Dumbbell (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: гантели (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Dumbbell (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: гантели (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Dumbbell (Incline, Hammer Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: гантели (на наклонной, нейтральный хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Machine (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: тренажёр (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Machine (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: тренажёр (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Smith Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: машина Смита"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Smith Machine (Close Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: машина Смита (узкий хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bench Press: Smith Machine (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим лёжа: машина Смита (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Cable (Overhead)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: блок (над головой)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Cable (Rope)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: блок (канат)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Dumbbell (Hammer)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: гантели (молот)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Dumbbell (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: гантели (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Dumbbell (Reverse)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: гантели (обратный хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: EZ Curl Bar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: EZ-гриф"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps Curl: Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание рук на бицепс: тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bridge": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ягодичный мост"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cable Hip Adduction": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приведение бедра на блоке"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cable Kickback": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отведение ноги назад на блоке"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Calf Press: Leg Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим носками: в тренажёре для жима ногами"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Calf Raise: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъём на носки: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Calf Raise: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъём на носки: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Calf Raise: Machine (Seated)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъём на носки: тренажёр (сидя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Calf Raise: Machine (Standing)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъём на носки: тренажёр (стоя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Chin Up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтягивания обратным хватом"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Chin Up (Narrow Parallel Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтягивания обратным хватом (узкий параллельный хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Concentration Curl: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Концентрированное сгибание: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Crunch": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скручивания"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Crunch (Cross Body)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скручивания (по диагонали)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Crunch (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скручивания (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Crunch: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скручивания: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Deadlift: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Становая тяга: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Deadlift: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Становая тяга: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Deadlift: Smith Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Становая тяга: машина Смита"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dips (Chest)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отжимания на брусьях (на грудь)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dips (Triceps)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отжимания на брусьях (на трицепс)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dips: Bench": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обратные отжимания от скамьи"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dips: Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отжимания в тренажёре"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Drag Curl: EZ Curl Bar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Протяжка на бицепс: EZ-гриф"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Exercise Ball Pull In": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтягивание коленей на фитболе"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Face Pulls": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга к лицу"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flutter Kicks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ножницы"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flyes: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разведения: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flyes: Cable (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разведения: блок (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flyes: Cable (Lying)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разведения: блок (лёжа)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flyes: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разведения: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flyes: Dumbbell (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разведения: гантели (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flyes: Dumbbell (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разведения: гантели (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Flyes: Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разведения: тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Front Raise and Pullover": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъём перед собой и пуловер"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Front Raises: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъёмы перед собой: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Front Raises: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъёмы перед собой: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Front Raises: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъёмы перед собой: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Front Squat: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фронтальный присед: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Good Mornings: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наклоны «Доброе утро»: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Good Mornings: Smith Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наклоны «Доброе утро»: машина Смита"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hack Squat: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гакк-присед: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hack Squat: Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гакк-присед: тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hack Squat: Machine (Narrow Stance)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гакк-присед: тренажёр (узкая постановка)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hack Squat: Smith Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гакк-присед: машина Смита"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hyperextensions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гиперэкстензия"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Internal Cable Rotation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внутренняя ротация плеча на блоке"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Inverted Row": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Австралийские подтягивания"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lateral Raise: Cable (Bent Over)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Махи в стороны: блок (в наклоне)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lateral Raise: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Махи в стороны: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg Curl (Lying)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание ног (лёжа)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg Curl (Seated)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание ног (сидя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg Curl (Standing)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание ног (стоя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg Extension": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание ног"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg Press": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим ногами"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg Press (Narrow Stance)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим ногами (узкая постановка)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg Raises": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подъёмы ног"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lunges: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выпады: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lunges: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выпады: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lunges: Dumbbell (Walking)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выпады: гантели (в движении)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Overhead Press: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим над головой: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Overhead Press: Barbell (Seated)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим над головой: штанга (сидя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Overhead Press: Machine (Seated)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим над головой: тренажёр (сидя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Plank": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Планка"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher Curl: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание на скамье Скотта: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher Curl: Dumbbell (Hammer)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание на скамье Скотта: гантели (молот)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher Curl: Dumbbell (One Arm)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание на скамье Скотта: гантели (одной рукой)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher Curl: Dumbbell (Two Arm)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание на скамье Скотта: гантели (двумя руками)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher Curl: Dumbbell (Zottman)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание на скамье Скотта: гантели (Зоттмана)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher Curl: EZ Curl Bar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание на скамье Скотта: EZ-гриф"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher Curl: Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сгибание на скамье Скотта: тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pull Up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтягивания"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pulldown (Overhand)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга верхнего блока (прямой хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pulldown (Underhand)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга верхнего блока (обратный хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pulldown (Wide Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга верхнего блока (широкий хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pulldown: V Bar ": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга верхнего блока: V-рукоять"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Push Up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отжимания"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Push Up (Close)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отжимания (узкие)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Push Up (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отжимания (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rear Deltoid Raise (Bent Over)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Махи на заднюю дельту (в наклоне)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rear Deltoid Raise (Lying)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Махи на заднюю дельту (лёжа)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rear Deltoid Row: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга на заднюю дельту: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rear Deltoid Row: Smith Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга на заднюю дельту: машина Смита"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reverse Flyes: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обратные разведения: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Romanian Deadlift": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Румынская тяга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Row: Barbell (Bent Over)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга: штанга (в наклоне)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Row: Barbell (Bent Over, Reverse)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга: штанга (в наклоне, обратный хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Row: Cable (Seated)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга: блок (сидя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Row: Dumbbell (One Arm)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга: гантели (одной рукой)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Row: T-Bar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тяга: Т-гриф"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shoulder Press: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жим на плечи: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shrugs: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шраги: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shrugs: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шраги: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shrugs: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шраги: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shrugs: Smith Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шраги: машина Смита"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Side Bend: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наклоны в сторону: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Side Plank": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Боковая планка"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Skull Crusher": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Французский жим"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Skull Crusher (Close Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Французский жим (узкий хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Skull Crusher (Decline, Close Grip)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Французский жим (с отрицательным наклоном, узкий хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Squat: Barbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приседания: штанга"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Squat: Barbell (Narrow Stance)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приседания: штанга (узкая постановка)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Squat: Barbell (Wide Stance)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приседания: штанга (широкая постановка)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Squat: Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приседания: гантели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Squat: Smith Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приседания: машина Смита"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Straight Arm Pulldown": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пуловер на блоке прямыми руками"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Straight Arm Pulldown (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пуловер на блоке прямыми руками (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Supermans": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Супермен"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Thigh Abductor": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отведение бедра в тренажёре"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Thigh Adductor": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сведение бедра в тренажёре"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Cable (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: блок (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Cable (Kneeling)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: блок (на коленях)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Cable (Low)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: блок (с нижнего блока)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Cable (Lying)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: блок (лёжа)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Cable (One Arm, Low-Pulley)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: блок (одной рукой, нижний блок)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Dumbbell (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: гантели (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Dumbbell (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: гантели (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Dumbbell (Lying)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: гантели (лёжа)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Dumbbell (One Arm)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: гантели (одной рукой)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Dumbbell (Standing)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: гантели (стоя)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Dumbbell (Standing, One Arm)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: гантели (стоя, одной рукой)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: EZ Curl Bar (Decline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: EZ-гриф (с отрицательным наклоном)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: EZ Curl Bar (Incline)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: EZ-гриф (на наклонной)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: EZ Curl Bar (Lying, Close Grip, Behind the Head)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: EZ-гриф (лёжа, узкий хват, из-за головы)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: EZ Curl Bar (Seated, Overhead)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: EZ-гриф (сидя, над головой)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: EZ Curl Bar (Standing, Overhead)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: EZ-гриф (стоя, над головой)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Extension: Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на трицепс: тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Kickback with Dumbbell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отведение руки назад с гантелью"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Pushdown: Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на блоке вниз: блок"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Pushdown: Cable (Reverse)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на блоке вниз: блок (обратный хват)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Pushdown: Cable (Rope)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на блоке вниз: блок (канат)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps Pushdown: Cable (V-Bar)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разгибание на блоке вниз: блок (V-рукоять)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    }
+  },
+  "version": "1.0"
+}

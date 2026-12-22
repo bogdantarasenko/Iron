@@ -52,7 +52,7 @@ struct EditCustomExerciseView: View {
                 TextField("Description (Optional)", text: $exerciseValues.description)
             }
             
-            Section(header: Text("Muscles".uppercased())) {
+            Section(header: Text("Muscles")) {
                 ForEach(primaryMuscles, id: \.self) { exerciseMuscle in
                     HStack {
                         Text(exerciseMuscle.shortDisplayTitle)
@@ -76,7 +76,7 @@ struct EditCustomExerciseView: View {
             
             Picker("Type", selection: $exerciseValues.type) {
                 ForEach(Exercise.ExerciseType.allCases, id: \.self) {
-                    Text($0.title.capitalized).tag($0)
+                    Text($0.title.capitalized.localized).tag($0)
                 }
             }
         }
@@ -100,7 +100,7 @@ struct EditCustomExerciseView: View {
 extension EditCustomExerciseView.ExerciseValues.ExerciseMuscle {
     var shortDisplayTitle: String {
         let title = Exercise.commonMuscleName(for: muscle) ?? "other"
-        return title.capitalized
+        return title.capitalized.localized
     }
     
     var displayTitle: String {
@@ -130,12 +130,12 @@ struct MuscleSelectionView: View {
     
     var body: some View {
         List(selection: $selection) {
-            Section(header: Text("Primary".uppercased())) {
+            Section(header: Text("Primary")) {
                 ForEach(primaryMuscles, id: \.self) { exerciseMuscle in
                     Text(exerciseMuscle.displayTitle)
                 }
             }
-            Section(header: Text("Secondary".uppercased())) {
+            Section(header: Text("Secondary")) {
                 ForEach(secondaryMuscles, id: \.self) { exerciseMuscle in
                     Text(exerciseMuscle.displayTitle)
                 }

@@ -48,12 +48,12 @@ public class WorkoutRoutineExercise: NSManagedObject, Codable {
                     }
                 }
                 if let reps = reps() {
-                    return "\(workoutRoutineSets.count) sets of \(reps) reps"
+                    return String(format: "%lld sets of %@ reps".localized, workoutRoutineSets.count, reps)
                 }
             }
         }
         
-        return "\(workoutRoutineSets.count) sets"
+        return String(format: "%lld sets".localized, workoutRoutineSets.count)
     }
     
     public func exercise(in exercises: [Exercise]) -> Exercise? {

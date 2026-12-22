@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import WorkoutDataKit
 
 enum WeightUnit: String, CaseIterable, Hashable {
     case metric
@@ -15,9 +16,9 @@ enum WeightUnit: String, CaseIterable, Hashable {
     var title: String {
         switch self {
         case .metric:
-            return "Metric (kg)"
+            return "Metric (kg)".localized
         case .imperial:
-            return "Imperial (lb)"
+            return "Imperial (lb)".localized
         }
     }
     

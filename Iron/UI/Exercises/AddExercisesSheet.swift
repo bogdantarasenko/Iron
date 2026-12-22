@@ -19,6 +19,8 @@ struct AddExercisesSheet: View {
     
     @State private var exerciseSelectorSelection: Set<Exercise> = Set()
     
+    @State private var showingCreateExerciseSheet = false
+    
     init(exercises: [Exercise], recentExercises: [Exercise], onAdd: @escaping (Set<Exercise>) -> Void) {
         let recentExercisesGroup = ExerciseGroup(title: "Recent", exercises: recentExercises)
         let exerciseGroups = ExerciseStore.splitIntoMuscleGroups(exercises: exercises)
@@ -56,9 +58,41 @@ struct AddExercisesSheet: View {
         return recentExercises
     }
     
+    private var searchText: String {
+        filter.filter.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    
+    /// Creates a custom exercise and adds it (together with the current selection)
+    private var createExerciseButton: some View {
+        Button(action: {
+            self.showingCreateExerciseSheet = true
+        }) {
+            Label(searchText.isEmpty ? "Create Exercise" : "Create “\(searchText)”", systemImage: "plus")
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+        }
+        .buttonStyle(.glass)
+        .padding(.bottom, 8)
+        .sheet(isPresented: $showingCreateExerciseSheet) {
+            CreateCustomExerciseSheet(title: searchText) { exercise in
+                self.onAdd(self.exerciseSelectorSelection.union([exercise]))
+                self.resetAndDismiss()
+            }
+        }
+    }
+    
     var body: some View {
         NavigationStack {
             ExerciseMultiSelectionView(exerciseGroups: filter.exerciseGroups, selection: self.$exerciseSelectorSelection)
+                .overlay {
+                    if filter.exerciseGroups.isEmpty {
+                        ContentUnavailableView.search(text: filter.filter)
+                    }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    createExerciseButton
+                }
                 .searchable(text: $filter.filter, placement: .navigationBarDrawer(displayMode: .always))
                 .navigationTitle("Add Exercises")
                 .navigationBarTitleDisplayMode(.inline)

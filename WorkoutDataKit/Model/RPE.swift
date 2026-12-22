@@ -14,19 +14,19 @@ public enum RPE {
     public static func title(_ rpe: Double) -> String? {
         switch rpe {
         case 7:
-            return "You could do 3 more repetitions."
+            return "You could do 3 more repetitions.".localized
         case 7.5:
-            return "You could do 2-3 more repetitions."
+            return "You could do 2-3 more repetitions.".localized
         case 8:
-            return "You could do 2 more repetitions."
+            return "You could do 2 more repetitions.".localized
         case 8.5:
-            return "You could do 1-2 more repetitions."
+            return "You could do 1-2 more repetitions.".localized
         case 9:
-            return "You could do 1 more repetitions."
+            return "You could do 1 more repetitions.".localized
         case 9.5:
-            return "You couldn't do any more repetitions, but possibly you could've increased the weight."
+            return "You couldn't do any more repetitions, but possibly you could've increased the weight.".localized
         case 10:
-            return "You couldn't do any more repetitions."
+            return "You couldn't do any more repetitions.".localized
         default:
             return nil
         }

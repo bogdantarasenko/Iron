@@ -58,7 +58,7 @@ struct StartWorkoutView: View {
                     }
                 }
                 
-                Section {
+                Section(footer: Text("A workout plan groups routines, which are templates for your workouts. Tap a routine to start a workout from it.")) {
                     Button(action: {
                         self.newWorkoutPlan()
                     }) {

@@ -133,10 +133,10 @@ struct ExerciseDetailView : View {
     }
     
     private var muscleSection: some View {
-        Section(header: Text("Muscles".uppercased())) {
+        Section(header: Text("Muscles")) {
             ForEach(self.exercise.primaryMuscleCommonName, id: \.hashValue) { primaryMuscle in
                 HStack {
-                    Text(primaryMuscle.capitalized)
+                    Text(primaryMuscle.capitalized.localized)
                     Spacer()
                     Text("Primary")
                         .foregroundColor(.secondary)
@@ -144,7 +144,7 @@ struct ExerciseDetailView : View {
             }
             ForEach(self.exercise.secondaryMuscleCommonName, id: \.hashValue) { secondaryMuscle in
                 HStack {
-                    Text(secondaryMuscle.capitalized)
+                    Text(secondaryMuscle.capitalized.localized)
                     Spacer()
                     Text("Secondary")
                         .foregroundColor(.secondary)
@@ -154,7 +154,7 @@ struct ExerciseDetailView : View {
     }
     
     private var stepsSection: some View {
-        Section(header: Text("Steps".uppercased())) {
+        Section(header: Text("Steps")) {
             ForEach(self.exercise.steps, id: \.hashValue) { step in
                 Text(step as String)
                     .lineLimit(nil)
@@ -163,7 +163,7 @@ struct ExerciseDetailView : View {
     }
     
     private var tipsSection: some View {
-        Section(header: Text("Tips".uppercased())) {
+        Section(header: Text("Tips")) {
             ForEach(self.exercise.tips, id: \.hashValue) { tip in
                 Text(tip as String)
                     .lineLimit(nil)
@@ -172,7 +172,7 @@ struct ExerciseDetailView : View {
     }
     
     private var referencesSection: some View {
-        Section(header: Text("References".uppercased())) {
+        Section(header: Text("References")) {
             ForEach(self.exercise.references, id: \.hashValue) { reference in
                 Button(reference as String) {
                     if let url = URL(string: reference) {
@@ -184,7 +184,7 @@ struct ExerciseDetailView : View {
     }
     
     private var aliasSection: some View {
-        Section(header: Text("Also known as".uppercased())) {
+        Section(header: Text("Also known as")) {
             ForEach(self.exercise.alias, id: \.hashValue) { alias in
                 Text(alias)
             }

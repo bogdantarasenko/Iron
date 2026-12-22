@@ -87,11 +87,11 @@ struct WorkoutRoutineView: View {
                     }
                 })
             }
-            Section(header: Text("Exercises".uppercased())) {
+            Section(header: Text("Exercises")) {
                 ForEach(workoutRoutineExercises) { workoutRoutineExercise in
                     NavigationLink(destination: WorkoutRoutineExerciseView(workoutRoutineExercise: workoutRoutineExercise)) {
                         VStack(alignment: .leading) {
-                            Text(workoutRoutineExercise.exercise(in: self.exerciseStore.exercises)?.title ?? "Unknown Exercise")
+                            Text(workoutRoutineExercise.exercise(in: self.exerciseStore.exercises)?.title ?? "Unknown Exercise".localized)
                             workoutRoutineExercise.subtitle.map {
                                 Text($0)
                                     .foregroundColor(.secondary)

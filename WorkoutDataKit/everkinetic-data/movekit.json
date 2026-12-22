@@ -143,6 +143,7 @@
     "294": "dumbbell-side-bend",
     "298": "barbell-bent-over-row",
     "9001": "barbell-overhead-press",
-    "9002": "cable-bar-face-pull"
+    "9002": "cable-bar-face-pull",
+    "9003": "cable-rope-overhead-tricep-extension"
   }
 }

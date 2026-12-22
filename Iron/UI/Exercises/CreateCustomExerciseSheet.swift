@@ -12,7 +12,14 @@ import WorkoutDataKit
 struct CreateCustomExerciseSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var exerciseStore: ExerciseStore
-    @State private var exerciseValues = EditCustomExerciseView.ExerciseValues(title: "", description: "", muscles: Set(), type: .other)
+    @State private var exerciseValues: EditCustomExerciseView.ExerciseValues
+    
+    private let onCreate: (Exercise) -> Void
+    
+    init(title: String = "", onCreate: @escaping (Exercise) -> Void = { _ in }) {
+        _exerciseValues = State(initialValue: .init(title: title, description: "", muscles: Set(), type: .other))
+        self.onCreate = onCreate
+    }
     
     private var canSave: Bool {
         let title = exerciseValues.title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -38,6 +45,9 @@ struct CreateCustomExerciseSheet: View {
                 .map { $0.muscle }
             self.exerciseStore.createCustomExercise(title: title, description: description.isEmpty ? nil : description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, type: self.exerciseValues.type)
             self.dismiss()
+            if let exercise = self.exerciseStore.customExercises.first(where: { $0.title == title }) {
+                self.onCreate(exercise)
+            }
             
             // haptic feedback
             let feedbackGenerator = UINotificationFeedbackGenerator()
@@ -49,7 +59,7 @@ struct CreateCustomExerciseSheet: View {
     var body: some View {
         NavigationStack {
             EditCustomExerciseView(exerciseValues: $exerciseValues)
-                .navigationTitle("Edit Exercise")
+                .navigationTitle("New Exercise")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

@@ -15,7 +15,7 @@ struct MuscleGroupSectionedExercisesView : View {
     var body: some View {
         List {
             ForEach(exerciseGroups) { exerciseGroup in
-                Section(header: Text(exerciseGroup.title.capitalized)) {
+                Section(header: Text(exerciseGroup.title.capitalized.localized)) {
                     ForEach(exerciseGroup.exercises) { exercise in
                         NavigationLink(exercise.title, destination: ExerciseDetailView(exercise: exercise))
                     }

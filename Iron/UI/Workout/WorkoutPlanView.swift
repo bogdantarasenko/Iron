@@ -48,7 +48,7 @@ struct WorkoutPlanView: View {
                     }
                 })
             }
-            Section(header: Text("Routines".uppercased())) {
+            Section(header: Text("Routines"), footer: Text("A routine is a template for a workout, for example “Push Day”. A workout plan groups your routines. To start a workout from a routine, tap the routine in the Workout tab.")) {
                 ForEach(workoutRoutines) { workoutRoutine in
                     NavigationLink(destination: WorkoutRoutineView(workoutRoutine: workoutRoutine)) {
                         VStack(alignment: .leading) {

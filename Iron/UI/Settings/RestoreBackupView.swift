@@ -20,7 +20,7 @@ struct RestoreBackupView: View {
     
     var body: some View {
         List {
-            Section(header: Text("Backups".uppercased()), footer: Text("Restore a backup by tapping on it.")) {
+            Section(header: Text("Backups"), footer: Text("Restore a backup by tapping on it.")) {
                 ForEach(backupStore.backups) { backup in
                     Button(action: {
                         self.restoreBackupUrl = IdentifiableHolder(value: backup.url)

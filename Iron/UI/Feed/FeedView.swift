@@ -103,7 +103,7 @@ private struct PinnedChartEditSheet: View {
         NavigationStack {
             List {
                 ForEach(pinnedChartsStore.pinnedCharts, id: \.self) { chart in
-                    Text((exerciseStore.find(with: chart.exerciseUuid)?.title ?? "Unknown Exercise") + " (\(chart.measurementType.title))")
+                    Text((exerciseStore.find(with: chart.exerciseUuid)?.title ?? "Unknown Exercise".localized) + " (\(chart.measurementType.title))")
                 }
                 .onDelete { offsets in
                     self.pinnedChartsStore.pinnedCharts.remove(atOffsets: offsets)

@@ -73,9 +73,9 @@ public class Workout: NSManagedObject, Codable {
         let muscleGroups = self.muscleGroups(in: exercises)
         switch muscleGroups.count {
         case 1:
-            return muscleGroups[0].capitalized
+            return muscleGroups[0].capitalized.localized
         case 2...:
-            return "\(muscleGroups[0].capitalized) & \(muscleGroups[1].capitalized)"
+            return "\(muscleGroups[0].capitalized.localized) & \(muscleGroups[1].capitalized.localized)"
         default:
             return nil
         }
@@ -86,7 +86,7 @@ public class Workout: NSManagedObject, Codable {
     }
 
     public func displayTitle(in exercises: [Exercise]) -> String {
-        optionalDisplayTitle(in: exercises) ?? "Workout"
+        optionalDisplayTitle(in: exercises) ?? "Workout".localized
     }
 
     // no duplicate entries, sorted descending by frequency

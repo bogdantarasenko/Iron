@@ -53,8 +53,8 @@ class NotificationManager: NSObject {
             guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
             
             let content = UNMutableNotificationContent()
-            content.title = "Unfinished workout"
-            content.body = "You have an unfinished workout. Do you want to finish it?"
+            content.title = "Unfinished workout".localized
+            content.body = "You have an unfinished workout. Do you want to finish it?".localized
             if settings.soundSetting == .enabled {
                 content.sound = UNNotificationSound.default
             }
@@ -81,11 +81,11 @@ class NotificationManager: NSObject {
             }
             
             let content = UNMutableNotificationContent()
-            content.title = "You've rested enough!"
+            content.title = "You've rested enough!".localized
             if let totalTime = totalTime, let totalTimeString = restTimerDurationFormatter.string(from: totalTime) {
                 content.title += " (\(totalTimeString))"
             }
-            content.body = "Back to work 💪"
+            content.body = "Back to work 💪".localized
             if settings.soundSetting == .enabled {
                 content.sound = UNNotificationSound.default
             }
@@ -111,8 +111,8 @@ class NotificationManager: NSObject {
             guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
             
             let content = UNMutableNotificationContent()
-            content.title = "Your workout was started"
-            content.body = "Open Iron to launch the Apple Watch companion."
+            content.title = "Your workout was started".localized
+            content.body = "Open Iron to launch the Apple Watch companion.".localized
             if #available(iOS 15.0, *) {
                 content.interruptionLevel = .timeSensitive
             }

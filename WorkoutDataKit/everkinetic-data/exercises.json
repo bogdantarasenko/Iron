@@ -3585,6 +3585,35 @@
     ]
   },
   {
+    "uuid": "BED31132-6F18-4D65-83C4-B395D4B045FB",
+    "id": 9003,
+    "name": "triceps-extension-with-cable",
+    "title": "Triceps Extension: Cable",
+    "alias": [
+      "Overhead Triceps Extension: Cable"
+    ],
+    "primer": "This is the standard version of the cable triceps extension, performed standing with the cable overhead.",
+    "type": "isolation",
+    "primary": [
+      "triceps brachii"
+    ],
+    "secondary": [],
+    "equipment": [
+      "cable"
+    ],
+    "steps": [
+      "Attach a rope to a pulley and stand facing away from the cable machine.",
+      "Grasp the rope with both hands and bring it behind your head, with your elbows bent and pointing forward.",
+      "Stagger your stance, lean slightly forward and keep your back straight.",
+      "Keeping your upper arms still, extend your elbows until your arms are straight.",
+      "Pause for a moment and then slowly return to the starting position."
+    ],
+    "tips": [],
+    "references": [],
+    "pdf": [],
+    "png": []
+  },
+  {
     "uuid": "CA532615-1A4D-4895-AFFF-2CAAF90C2ECD",
     "id": 164,
     "name": "incline-triceps-extension-with-cable",

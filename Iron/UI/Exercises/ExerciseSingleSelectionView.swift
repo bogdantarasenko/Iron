@@ -16,7 +16,7 @@ struct ExerciseSingleSelectionView: View {
     var body: some View {
         List {
             ForEach(exerciseGroups) { exerciseGroup in
-                Section(header: Text(exerciseGroup.title.capitalized)) {
+                Section(header: Text(exerciseGroup.title.capitalized.localized)) {
                     ForEach(exerciseGroup.exercises, id: \.self) { exercise in
                         Button(exercise.title) {
                             self.onSelection(exercise)

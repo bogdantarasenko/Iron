@@ -14,7 +14,7 @@ import os.log
 enum Shortcuts {
     static func setShortcutSuggestions() {
         let exercises = ExerciseStore.shared.shownExercises.filter { exercise in
-            ["Bench Press: Barbell", "Squat: Barbell", "Deadlift: Barbell"].contains(exercise.title)
+            [42, 122, 99].contains(exercise.everkineticId) // bench press, squat and deadlift with a barbell
         }
         
         let prShortcuts = exercises.compactMap { exercise -> INShortcut? in

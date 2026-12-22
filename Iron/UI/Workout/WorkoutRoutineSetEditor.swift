@@ -138,7 +138,7 @@ struct WorkoutRoutineSetEditor: View {
     private var repetitionsMinDragger: some View {
         Dragger(
             value: draggerRepetitionsMin,
-            unit: "min reps",
+            unit: "min reps".localized,
             minValue: 0,
             maxValue: Double(WorkoutSet.MAX_REPETITIONS),
             nilPosition: .belowMin,
@@ -159,7 +159,7 @@ struct WorkoutRoutineSetEditor: View {
     private var repetitionsMaxDragger: some View {
         Dragger(
             value: draggerRepetitionsMax,
-            unit: "max reps",
+            unit: "max reps".localized,
             minValue: 0,
             maxValue: Double(WorkoutSet.MAX_REPETITIONS),
             nilPosition: .belowMin,
@@ -359,7 +359,7 @@ private struct MoreView: View {
                 Image(systemName: "circle.fill")
                     .imageScale(.small)
                     .foregroundColor(tag.color)
-                Text(tag.title.capitalized)
+                Text(tag.title.capitalized.localized)
                 Spacer()
                 if self.workoutRoutineSet.tagValue == tag {
                     Image(systemName: "checkmark")
@@ -372,13 +372,13 @@ private struct MoreView: View {
     
     var body: some View {
         List {
-            Section(header: Text("Tag".uppercased())) {
+            Section(header: Text("Tag")) {
                 ForEach(WorkoutRoutineSet.supportedTags, id: \.self) { tag in
                     self.tagButton(tag: tag)
                 }
             }
             
-            Section(header: Text("Comment".uppercased())) {
+            Section(header: Text("Comment")) {
                 TextField("Comment", text: workoutRoutineSetComment, onEditingChanged: { isEditingTextField in
                     if !isEditingTextField {
                         self.adjustAndSaveWorkoutRoutineSetCommentInput()

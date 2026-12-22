@@ -145,7 +145,7 @@ struct CurrentWorkoutView: View {
                     currentWorkoutExerciseDetailView(workoutExercise: workoutExercise)
                 ) {
                 VStack(alignment: .leading) {
-                    Text(workoutExercise.exercise(in: exerciseStore.exercises)?.title ?? "Unknown Exercise")
+                    Text(workoutExercise.exercise(in: exerciseStore.exercises)?.title ?? "Unknown Exercise".localized)
                         .foregroundColor(isCompleted ? .secondary : .primary)
                     text.map {
                         Text($0)
@@ -183,7 +183,7 @@ struct CurrentWorkoutView: View {
     private var finishWorkoutSheet: some View {
         NavigationStack {
             WorkoutLog(workout: self.workout)
-                .navigationTitle("Summary")
+                .navigationTitle("Finish Workout")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -243,13 +243,15 @@ struct CurrentWorkoutView: View {
                             self.adjustAndSaveWorkoutTitleInput()
                         }
                     })
+                    .submitLabel(.done)
                     TextField("Comment", text: workoutComment, onEditingChanged: { isEditingTextField in
                         if !isEditingTextField {
                             self.adjustAndSaveWorkoutCommentInput()
                         }
                     })
+                    .submitLabel(.done)
                 }
-                Section(header: Text("Exercises".uppercased())) {
+                Section(header: Text("Exercises")) {
                     ForEach(workoutExercises) { workoutExercise in
                         self.workoutExerciseCell(workoutExercise: workoutExercise)
                     }
@@ -282,12 +284,13 @@ struct CurrentWorkoutView: View {
                     }) {
                         HStack {
                             Image(systemName: "checkmark")
-                            Text("Finish Workout")
+                            Text("Review & Finish")
                         }
                     }
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollDismissesKeyboard(.immediately)
             .safeAreaBar(edge: .top) {
                 TimerBannerView(workout: workout)
             }

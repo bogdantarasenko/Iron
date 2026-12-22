@@ -115,7 +115,7 @@ private struct WorkoutCell: View {
                 Text(workout.displayTitle(in: self.exerciseStore.exercises))
                     .font(.body)
                 
-                Text(Workout.dateFormatter.string(from: workout.start, fallback: "Unknown date"))
+                Text(Workout.dateFormatter.string(from: workout.start, fallback: "Unknown date".localized))
                     .font(.caption)
                     .foregroundColor(.secondary)
                 

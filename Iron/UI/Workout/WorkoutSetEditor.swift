@@ -98,7 +98,7 @@ struct WorkoutSetEditor : View {
         Dragger(
             value: workoutSetWeight,
             numberFormatter: weightNumberFormatter,
-            unit: settingsStore.weightUnit.unit.symbol,
+            unit: MeasurementFormatter().string(from: settingsStore.weightUnit.unit),
             stepSize: weightStepSize,
             minValue: 0,
             maxValue: WeightUnit.convert(weight: WorkoutSet.MAX_WEIGHT, from: .metric, to: settingsStore.weightUnit),
@@ -125,7 +125,7 @@ struct WorkoutSetEditor : View {
     private var repetitionsDragger: some View {
         Dragger(
             value: workoutSetRepetitions,
-            unit: "reps",
+            unit: "reps".localized,
             minValue: 0,
             maxValue: Double(WorkoutSet.MAX_REPETITIONS),
             showCursor: showKeyboard == .repetitions,
@@ -310,7 +310,7 @@ private struct MoreView: View {
                 Image(systemName: "circle.fill")
                     .imageScale(.small)
                     .foregroundColor(tag.color)
-                Text(tag.title.capitalized)
+                Text(tag.title.capitalized.localized)
                 Spacer()
                 if self.workoutSet.tagValue == tag {
                     Image(systemName: "checkmark")
@@ -348,7 +348,7 @@ private struct MoreView: View {
         List {
             Section(header:
                 HStack {
-                    Text("Tag".uppercased())
+                    Text("Tag")
                     Spacer()
                     Button(action: {
                         self.activeAlert = .tagInfo
@@ -362,7 +362,7 @@ private struct MoreView: View {
                 }
             }
             
-            Section(header: Text("Comment".uppercased())) {
+            Section(header: Text("Comment")) {
                 TextField("Comment", text: workoutSetComment, onEditingChanged: { isEditingTextField in
                     if !isEditingTextField {
                         self.adjustAndSaveWorkoutSetCommentInput()

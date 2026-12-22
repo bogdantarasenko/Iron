@@ -164,8 +164,13 @@ extension Exercise: Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let uuid = try container.decode(UUID.self, forKey: .uuid)
         let id = try container.decode(Int.self, forKey: .id)
-        let title = try container.decode(String.self, forKey: .title)
-        let alias = try container.decodeIfPresent([String].self, forKey: .alias) ?? []
+        var title = try container.decode(String.self, forKey: .title)
+        var alias = try container.decodeIfPresent([String].self, forKey: .alias) ?? []
+        let originalTitle = title
+        title = originalTitle.localized(table: "Exercises")
+        if title != originalTitle {
+            alias.append(originalTitle)
+        }
         let primer = try container.decodeIfPresent(String.self, forKey: .primer)
         let primary = try container.decode([String].self, forKey: .primary)
         let secondary = try container.decode([String].self, forKey: .secondary)

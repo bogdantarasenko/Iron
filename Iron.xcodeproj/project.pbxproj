@@ -290,6 +290,10 @@
 		8AB5212B239932A7008064B2 /* Exercise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC2B322200D2C8000DC68BE /* Exercise.swift */; };
 		8AB5212C239932B5008064B2 /* ExerciseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE0A7A1233128DE0021EE23 /* ExerciseStore.swift */; };
 		8AB5212D239933FE008064B2 /* Array+uniq.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AD40833202FC71B00A73E05 /* Array+uniq.swift */; };
+		8AC0DE2626F0000100A1B2C3 /* String+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC0DE2226F0000100A1B2C3 /* String+Localized.swift */; };
+		8AC0DE2326F0000100A1B2C3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8AC0DE2026F0000100A1B2C3 /* Localizable.xcstrings */; };
+		8AC0DE2426F0000100A1B2C3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8AC0DE2026F0000100A1B2C3 /* Localizable.xcstrings */; };
+		8AC0DE2526F0000100A1B2C3 /* Exercises.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8AC0DE2126F0000100A1B2C3 /* Exercises.xcstrings */; };
 		8AB5212E2399341C008064B2 /* UserDefaults+HiddenExerciseUuids.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A2D21C023563FF60012A0A4 /* UserDefaults+HiddenExerciseUuids.swift */; };
 		8AB5212F2399343A008064B2 /* Codable+NSManagedObjectContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AED58AD23647AA900BF06D3 /* Codable+NSManagedObjectContext.swift */; };
 		8AB5213023993450008064B2 /* RPE.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF4C539230EFB5F003A84DC /* RPE.swift */; };
@@ -685,6 +689,9 @@
 		8AC8064322BADC1B00086032 /* ActivityWorkoutsPerWeekCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityWorkoutsPerWeekCell.swift; sourceTree = "<group>"; };
 		8AD329B7237608A700515B3B /* WorkoutData v3.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "WorkoutData v3.xcdatamodel"; sourceTree = "<group>"; };
 		8AD40833202FC71B00A73E05 /* Array+uniq.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Array+uniq.swift"; sourceTree = "<group>"; };
+		8AC0DE2226F0000100A1B2C3 /* String+Localized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Localized.swift"; sourceTree = "<group>"; };
+		8AC0DE2026F0000100A1B2C3 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = Localization/Localizable.xcstrings; sourceTree = "<group>"; };
+		8AC0DE2126F0000100A1B2C3 /* Exercises.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Exercises.xcstrings; path = Localization/Exercises.xcstrings; sourceTree = "<group>"; };
 		8AD85552232907B300493BAF /* DateComponentsFormatter+OptionalDuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateComponentsFormatter+OptionalDuration.swift"; sourceTree = "<group>"; };
 		8ADC1B5D2371C9390019C01A /* WorkoutSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSessionManager.swift; sourceTree = "<group>"; };
 		8ADC1B5F237221D90019C01A /* WatchIron Extension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "WatchIron Extension.entitlements"; sourceTree = "<group>"; };
@@ -1197,6 +1204,8 @@
 				8A0683B6239C76FE001F0A1E /* Siri */,
 				8A9598C524213B220039D57D /* _debug */,
 				8A7D6E97200BF92E00AA0FA7 /* AppDelegate.swift */,
+				8AC0DE2026F0000100A1B2C3 /* Localizable.xcstrings */,
+				8AC0DE2126F0000100A1B2C3 /* Exercises.xcstrings */,
 				8AC8063822BABC8C00086032 /* SceneDelegate.swift */,
 				8A36F9E9231EA62F0036E504 /* NotificationManager.swift */,
 			);
@@ -1373,6 +1382,7 @@
 			isa = PBXGroup;
 			children = (
 				8AD40833202FC71B00A73E05 /* Array+uniq.swift */,
+				8AC0DE2226F0000100A1B2C3 /* String+Localized.swift */,
 				8A3EB421204AFCF000E3A08B /* Array+sorted.swift */,
 				8A74BEB722FC828A00AC33C5 /* NSManagedObjectContext+Publisher.swift */,
 				8A2D21C023563FF60012A0A4 /* UserDefaults+HiddenExerciseUuids.swift */,
@@ -1721,6 +1731,7 @@
 			knownRegions = (
 				en,
 				Base,
+				ru,
 			);
 			mainGroup = 8A7D6E8B200BF92E00AA0FA7;
 			packageReferences = (
@@ -1763,6 +1774,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8AC0DE2326F0000100A1B2C3 /* Localizable.xcstrings in Resources */,
+				8AC0DE2526F0000100A1B2C3 /* Exercises.xcstrings in Resources */,
 				8AC4C9D223254A7E008E474A /* quotes in Resources */,
 				8AA14D692437631E009B5C2F /* AppIntentVocabulary.plist in Resources */,
 				8AED58C02364B79800BF06D3 /* iron_backup_file_images in Resources */,
@@ -1803,6 +1816,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8AC0DE2426F0000100A1B2C3 /* Localizable.xcstrings in Resources */,
 				8AAFE34B2534AB3900CF03E5 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2162,6 +2176,7 @@
 				8AF5DAF7242E3EC800A90A60 /* WorkoutDataV1_V4.xcmappingmodel in Sources */,
 				8AB5211F23992F2E008064B2 /* Workout.swift in Sources */,
 				8AB5212D239933FE008064B2 /* Array+uniq.swift in Sources */,
+				8AC0DE2626F0000100A1B2C3 /* String+Localized.swift in Sources */,
 				8AB5213023993450008064B2 /* RPE.swift in Sources */,
 				8AA6252823AE678300217DA9 /* WorkoutRoutine.swift in Sources */,
 				8A9742DD23F1811800D74CDD /* ExerciseGroup.swift in Sources */,
