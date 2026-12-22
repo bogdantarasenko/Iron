@@ -45,6 +45,7 @@ struct ExerciseDetailView : View {
         let pageRect = page.getBoxRect(.mediaBox)
         let scale = min(fit.width / pageRect.width, fit.height / pageRect.height)
         let size = CGSize(width: pageRect.width * scale, height: pageRect.height * scale)
+        guard size.width > 0, size.height > 0 else { return nil } // the geometry can be empty during the first layout pass
         
         let renderer = UIGraphicsImageRenderer(size: size)
         let img = renderer.image { ctx in
@@ -105,9 +106,23 @@ struct ExerciseDetailView : View {
     
     private func imageSection(geometry: GeometryProxy) -> some View {
         Section {
-            AnimatedImageView(uiImages: self.exerciseImages(width: geometry.size.width, height: self.imageHeight(geometry: geometry)), duration: 2)
-                .frame(height: self.imageHeight(geometry: geometry))
+            if let videoURL = ExerciseMedia.videoURL(for: exercise) {
+                // the videos are 16:9 and have their own background, so they fill the whole row
+                ExerciseVideoView(url: videoURL) {
+                    self.animatedImages(geometry: geometry)
+                        .padding()
+                }
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .listRowInsets(EdgeInsets())
+            } else {
+                self.animatedImages(geometry: geometry)
+                    .frame(height: self.imageHeight(geometry: geometry))
+            }
         }
+    }
+    
+    private func animatedImages(geometry: GeometryProxy) -> some View {
+        AnimatedImageView(uiImages: self.exerciseImages(width: geometry.size.width, height: self.imageHeight(geometry: geometry)), duration: 2)
     }
     
     private var descriptionSection: some View {
@@ -198,7 +213,7 @@ struct ExerciseDetailView : View {
     var body: some View {
         GeometryReader { geometry in
             List {
-                if !self.exercise.pdfPaths.isEmpty {
+                if !self.exercise.pdfPaths.isEmpty || ExerciseMedia.videoURL(for: self.exercise) != nil {
                     self.imageSection(geometry: geometry)
                 }
 

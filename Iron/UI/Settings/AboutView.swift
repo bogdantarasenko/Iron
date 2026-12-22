@@ -48,6 +48,14 @@ struct AboutView: View {
                 }
             }
             
+            Section(footer: Text("Exercise data by MoveKit (https://movekit.com), licensed under CC BY 4.0.")) {
+                Button(action: {
+                    UIApplication.shared.open(URL(string: "https://movekit.com")!)
+                }) {
+                    Label("Exercise Videos by MoveKit", systemImage: "play.rectangle")
+                }
+            }
+            
             Section {
                 Button {
                     UIApplication.shared.open(URL(string: "https://iron.ka.codes/privacy.html")!)

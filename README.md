@@ -25,3 +25,11 @@ A modern and completely free weightlifting workout tracker for iOS, written in S
 - Go to the "Signing & Capabilities" tab and select your development team under "Signing > Team"
 - Repeat the same process for the other targets where applicable
 - Build the `Iron` scheme. (Note that due to a bug in Xcode 14 the scheme for the Iron target might not be autocreated and you'll have to create it manually.)
+
+## Exercise videos
+
+Exercises that have a match in the [MoveKit exercise database](https://github.com/movekit-dev/exercise-database) show a looping video instead of the two-frame illustration. The mapping lives in `WorkoutDataKit/everkinetic-data/movekit.json`.
+
+**The videos are loaded from `previews.movekit.com`, which serves watermarked previews for development and testing only. Do not ship a release build with them.** For a release, license the videos from MoveKit and point `ExerciseMedia.baseURL` at them.
+
+Exercise data by [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

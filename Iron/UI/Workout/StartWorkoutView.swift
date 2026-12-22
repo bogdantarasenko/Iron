@@ -71,6 +71,7 @@ struct StartWorkoutView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Workout")
+            .toolbarTitleDisplayMode(.inlineLarge)
             .confirmationDialog("This cannot be undone.", isPresented: Binding(isPresenting: $offsetsToDelete), titleVisibility: .visible, presenting: offsetsToDelete) { offsets in
                 Button("Delete Workout Plan", role: .destructive) {
                     self.deleteAt(offsets: offsets)

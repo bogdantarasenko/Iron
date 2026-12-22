@@ -93,6 +93,7 @@ struct HistoryView : View {
                 }
             }
             .navigationTitle(Text("History"))
+            .toolbarTitleDisplayMode(.inlineLarge)
         }
         .overlay(ActivitySheet(activityItems: self.$activityItems))
     }

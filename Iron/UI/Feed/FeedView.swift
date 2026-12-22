@@ -46,6 +46,8 @@ struct FeedView : View {
             List {
                 Section {
                     ActivityCalendarViewCell(onSelectWorkout: { selectedWorkout = $0 })
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                 }
                 
                 Section {
@@ -75,6 +77,7 @@ struct FeedView : View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle(Text("Feed"))
+            .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(item: $selectedWorkout) { workout in
                 WorkoutDetailView(workout: workout)
             }

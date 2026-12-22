@@ -102,6 +102,7 @@ struct SettingsView : View {
                 #endif
             }
             .navigationTitle(Text("Settings"))
+            .toolbarTitleDisplayMode(.inlineLarge)
         }
     }
 }

@@ -7,25 +7,54 @@
 //
 
 import SwiftUI
+import HorizonCalendar
 import WorkoutDataKit
 import CoreData
 
+/// Identifies a day of the calendar
+struct ActivityDayKey: Hashable, Comparable {
+    let year: Int
+    let month: Int
+    let day: Int
+    
+    init(_ day: DayComponents) {
+        year = day.month.year
+        month = day.month.month
+        self.day = day.day
+    }
+    
+    init(date: Date, calendar: Calendar) {
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        year = components.year!
+        month = components.month!
+        day = components.day!
+    }
+    
+    static func < (lhs: ActivityDayKey, rhs: ActivityDayKey) -> Bool {
+        (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
+    }
+    
+    /// the workouts of each day, in the order of `workouts`
+    static func group<Workouts: Sequence>(workouts: Workouts, calendar: Calendar) -> [ActivityDayKey : [Workout]] where Workouts.Element == Workout {
+        Dictionary(grouping: workouts.filter { $0.start != nil }) { ActivityDayKey(date: $0.start!, calendar: calendar) }
+    }
+}
+
+/// A scrollable month calendar that highlights the days with workouts.
 struct ActivityCalendarView: View {
     @Environment(\.calendar) var calendar
-    
     @EnvironmentObject var exerciseStore: ExerciseStore
     
-    @FetchRequest(fetchRequest: Workout.fetchRequest()) var workoutHistory // will be overwritten in init()
+    @FetchRequest(fetchRequest: ActivityCalendarView.fetchRequest) var workoutHistory
+    
+    @StateObject private var calendarViewProxy = CalendarViewProxy()
     
     private static let NUMBER_OF_DAYS = 4 * 7
     
-    private static func fetchRequest(calendar: Calendar) -> NSFetchRequest<Workout> {
+    /// finished workouts, most recent first
+    static var fetchRequest: NSFetchRequest<Workout> {
         let request: NSFetchRequest<Workout> = Workout.fetchRequest()
-        request.predicate = NSPredicate(
-            format: "\(#keyPath(Workout.isCurrentWorkout)) != %@ AND \(#keyPath(Workout.start)) >= %@",
-            NSNumber(booleanLiteral: true),
-            calendar.startOfDay(for: calendar.date(byAdding: .day ,value: -(NUMBER_OF_DAYS - 1), to: Date())!) as NSDate
-        )
+        request.predicate = NSPredicate(format: "\(#keyPath(Workout.isCurrentWorkout)) != %@", NSNumber(booleanLiteral: true))
         request.sortDescriptors = [NSSortDescriptor(keyPath: \Workout.start, ascending: false)]
         return request
     }
@@ -34,115 +63,95 @@ struct ActivityCalendarView: View {
     
     init(onSelectWorkout: @escaping (Workout) -> Void = { _ in }) {
         self.onSelectWorkout = onSelectWorkout
-        self._workoutHistory = FetchRequest(fetchRequest: Self.fetchRequest(calendar: calendar))
     }
     
-    private var weeks: [[Date?]] {
-        calendar.daysByWeek(date: Date(), numberOfDays: Self.NUMBER_OF_DAYS)
+    /// from the month of the first workout until today
+    private var visibleDateRange: ClosedRange<Date> {
+        // NOTE: the range has to be stable between updates, the calendar drops a pending scroll when it changes
+        let today = calendar.startOfDay(for: Date())
+        let firstWorkoutStart = workoutHistory.last(where: { $0.start != nil })?.start
+        return min(firstWorkoutStart.map { calendar.startOfDay(for: $0) } ?? today, today)...today
     }
     
-    private func workoutsOnDay(_ day: Date) -> [Workout] {
-        workoutHistory.filter { workout in
-            guard let start = workout.start else { return false }
-            return calendar.isDate(start, inSameDayAs: day)
-        }
+    private var numberOfWorkoutsInLastDays: Int {
+        let cutoff = calendar.startOfDay(for: calendar.date(byAdding: .day, value: -(Self.NUMBER_OF_DAYS - 1), to: Date())!)
+        return workoutHistory.filter { ($0.start ?? .distantPast) >= cutoff }.count
     }
     
-    let dateFormatter: DateFormatter = {
-        let d = DateFormatter()
-        d.dateStyle = .short
-        d.timeStyle = .short
-        return d
-    }()
-    
-    private var activityCalendarDaysByWeek: [[ActivityCalendarDay?]] {
-        return weeks.map { week in
-            week.map { day in
-                day.map {
-                    return ActivityCalendarDay(date: $0, workouts: workoutsOnDay($0))
-                }
-            }
-        }
+    private var monthDateFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = calendar.locale
+        formatter.setLocalizedDateFormatFromTemplate("MMMM yyyy")
+        return formatter
     }
     
     var body: some View {
-        let activityCalendarDaysByWeek = self.activityCalendarDaysByWeek
-        let numberOfWorkouts = activityCalendarDaysByWeek
-            .flatMap { $0 }
-            .compactMap { $0?.workouts.count }
-            .reduce(0, +)
-        
-        VStack {
-            ForEach(activityCalendarDaysByWeek, id: \.hashValue) { workoutWeek in
-                HStack {
-                    ForEach(workoutWeek, id: \.hashValue) { workoutDay in
-                        if let workoutDay = workoutDay {
-                            ActivityCalendarCell(workoutDay: workoutDay, onSelectWorkout: onSelectWorkout)
-                        } else {
-                            Circle().foregroundColor(.clear).hidden()
-                        }
-                    }
-                }
-            }
-        }
-        .preference(key: WorkoutsLast28DaysKey.self, value: numberOfWorkouts)
-    }
-}
-
-struct ActivityCalendarDay: Hashable {
-    let date: Date
-    let workouts: [Workout]
-}
-
-struct ActivityCalendarHeaderView: View {
-    @Environment(\.calendar) var calendar
-    
-    var weekDays: [String] {
+        let workoutsByDay = ActivityDayKey.group(workouts: workoutHistory, calendar: calendar)
+        let colorsByDay = workoutsByDay.compactMapValues { $0.first?.muscleGroupColor(in: exerciseStore.exercises) }
+        let today = ActivityDayKey(date: Date(), calendar: calendar)
+        let monthDateFormatter = self.monthDateFormatter
         let weekDaySymbols = calendar.shortStandaloneWeekdaySymbols
-        let split = calendar.firstWeekday - 1
-        return Array(weekDaySymbols[split..<weekDaySymbols.count] + weekDaySymbols[0..<split])
-    }
-    
-    var body: some View {
-        HStack {
-            ForEach(weekDays, id: \.self) { weekDay in
-                ZStack {
-                    Rectangle().frame(height: 0).hidden()
-                    Text(weekDay)
-                        .font(.subheadline)
-                        .bold()
-                        .foregroundColor(.secondary)
-                }
+        let calendar = self.calendar
+        
+        CalendarViewRepresentable(
+            calendar: calendar,
+            visibleDateRange: visibleDateRange,
+            monthsLayout: .vertical,
+            dataDependency: Set(workoutsByDay.keys),
+            proxy: calendarViewProxy
+        )
+        .backgroundColor(.clear)
+        .layoutMargins(.init(top: 8, leading: 16, bottom: 16, trailing: 16))
+        .interMonthSpacing(24)
+        .verticalDayMargin(6)
+        .horizontalDayMargin(6)
+        .monthHeaders { month in
+            HStack {
+                Text(monthDateFormatter.string(from: calendar.date(from: month.components)!))
+                    .font(.title3)
+                    .bold()
+                Spacer()
             }
+            .padding(.vertical, 8)
+            .accessibilityAddTraits(.isHeader)
         }
+        .dayOfWeekHeaders { _, weekdayIndex in
+            Text(weekDaySymbols[weekdayIndex])
+                .font(.subheadline)
+                .bold()
+                .foregroundColor(.secondary)
+        }
+        .days { day in
+            let key = ActivityDayKey(day)
+            ActivityCalendarCell(day: day.day, color: colorsByDay[key], isToday: key == today)
+                .opacity(key > today ? 0.4 : 1) // days in the future
+        }
+        .onDaySelection { day in
+            guard let workout = workoutsByDay[ActivityDayKey(day)]?.first else { return }
+            self.onSelectWorkout(workout)
+        }
+        .onAppear {
+            // start at the current month
+            calendarViewProxy.scrollToMonth(containing: calendar.startOfDay(for: Date()), scrollPosition: .firstFullyVisiblePosition, animated: false)
+        }
+        .navigationSubtitle("\(numberOfWorkoutsInLastDays) workouts in the last \(Self.NUMBER_OF_DAYS) days")
     }
 }
 
 private struct ActivityCalendarCell: View {
-    @Environment(\.calendar) var calendar
-    
-    let workoutDay: ActivityCalendarDay
-    let onSelectWorkout: (Workout) -> Void
-    
-    var hasWorkouts: Bool {
-        !workoutDay.workouts.isEmpty
-    }
-    
-    var isToday: Bool {
-        calendar.isDateInToday(workoutDay.date)
-    }
-    
-    var day: Int {
-        calendar.dateComponents([.day], from: workoutDay.date).day!
-    }
+    let day: Int
+    /// the color of the day's workout, or `nil` if there was no workout
+    let color: Color?
+    let isToday: Bool
     
     var body: some View {
         Circle()
-            .foregroundColor(hasWorkouts ? .accentColor : Color(.systemFill))
+            .foregroundColor(color ?? Color(.systemFill))
             .overlay(
                 Text(String(day))
                     .bold()
-                    .foregroundColor(hasWorkouts ? .white : .secondary)
+                    .foregroundColor(color != nil ? .white : .secondary)
             )
             .overlay(
                 Group {
@@ -152,55 +161,7 @@ private struct ActivityCalendarCell: View {
                     }
                 }
             )
-            .onTapGesture {
-                guard let workout = workoutDay.workouts.first else { return }
-                self.onSelectWorkout(workout)
-            }
-    }
-}
-
-private extension Calendar {
-    func daysInWeek(of day: Date) -> Int {
-        self.range(of: .weekday, in: .weekOfMonth, for: day)!.count
-    }
-
-    func weekDayIndex(of day: Date) -> Int {
-        let weekDay = self.dateComponents([.weekday], from: day).weekday!
-        let shiftedWeekDay = weekDay - self.firstWeekday
-        return shiftedWeekDay < 0 ? shiftedWeekDay + daysInWeek(of: day) : shiftedWeekDay
-    }
-
-    func weekIndex(of day: Date, referenceWeek: Date) -> Int {
-        self.dateComponents([.weekOfYear], from: referenceWeek, to: day).weekOfYear!
-    }
-    
-    func daysByWeek(date: Date, numberOfDays: Int) -> [[Date?]] {
-        assert(numberOfDays >= 1)
-        
-        let days = (0..<numberOfDays).map { i in
-            self.startOfDay(for: self.date(byAdding: .day, value: -i, to: date)!)
-        }.reversed()
-
-        let startOfFirstWeek = self.date(from: self.dateComponents([.yearForWeekOfYear, .weekOfYear], from: days.first!))!
-
-        var weeks: [[Date?]] = Array(repeating: [], count: self.weekIndex(of: days.last!, referenceWeek: startOfFirstWeek) + 1)
-        for day in days {
-            let weekIdx = self.weekIndex(of: day, referenceWeek: startOfFirstWeek)
-            if weeks[weekIdx].isEmpty {
-                weeks[weekIdx] = Array(repeating: nil, count: self.daysInWeek(of: day))
-            }
-            weeks[weekIdx][self.weekDayIndex(of: day)] = day
-        }
-        
-        return weeks
-    }
-}
-
-struct WorkoutsLast28DaysKey: PreferenceKey {
-    static var defaultValue: Int?
-
-    static func reduce(value: inout Int?, nextValue: () -> Int?) {
-        value = nextValue()
+            .aspectRatio(1, contentMode: .fit)
     }
 }
 
@@ -208,22 +169,11 @@ struct WorkoutsLast28DaysKey: PreferenceKey {
 struct ActivityCalendarView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationStack {
-            List {
-                VStack(spacing: 16) {
-                    Divider()
-                    
-                    ActivityCalendarHeaderView()
-                    
-                    Divider()
-                    
-                    ActivityCalendarView()
-                        .frame(height: 250)
-                }
-            }
-            .listStyle(.insetGrouped)
+            ActivityCalendarView()
+                .navigationTitle("Activity")
+                .navigationBarTitleDisplayMode(.inline)
         }
         .mockEnvironment(weightUnit: .metric)
-        .previewLayout(.sizeThatFits)
     }
 }
 #endif

@@ -87,6 +87,7 @@ struct ExerciseMuscleGroupsView : View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Exercises")
+            .toolbarTitleDisplayMode(.inlineLarge)
         }
     }
 }
