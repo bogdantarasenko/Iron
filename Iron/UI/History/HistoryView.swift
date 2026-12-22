@@ -47,7 +47,7 @@ struct HistoryView : View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 ForEach(workouts) { workout in
                     NavigationLink(destination: WorkoutDetailView(workout: workout)
@@ -55,18 +55,14 @@ struct HistoryView : View {
                     ) {
                         WorkoutCell(workout: workout)
                             .contextMenu {
-                                // TODO add images when SwiftUI fixes the image size
-                                if UIDevice.current.userInterfaceIdiom != .pad {
-                                    // not working on iPad, last checked iOS 13.4
-                                    Button("Share") {
-                                        guard let logText = workout.logText(in: self.exerciseStore.exercises, weightUnit: self.settingsStore.weightUnit) else { return }
-                                        self.activityItems = [logText]
-                                    }
+                                Button("Share", systemImage: "square.and.arrow.up") {
+                                    guard let logText = workout.logText(in: self.exerciseStore.exercises, weightUnit: self.settingsStore.weightUnit) else { return }
+                                    self.activityItems = [logText]
                                 }
-                                Button("Repeat") {
+                                Button("Repeat", systemImage: "arrow.clockwise") {
                                     WorkoutDetailView.repeatWorkout(workout: workout, settingsStore: self.settingsStore, sceneState: sceneState)
                                 }
-                                Button("Repeat (Blank)") {
+                                Button("Repeat (Blank)", systemImage: "arrow.clockwise.circle") {
                                     WorkoutDetailView.repeatWorkoutBlank(workout: workout, settingsStore: self.settingsStore, sceneState: sceneState)
                                 }
                         }
@@ -80,30 +76,24 @@ struct HistoryView : View {
                     }
                 }
             }
-            .listStyleCompat_InsetGroupedListStyle()
-            .navigationBarItems(trailing: EditButton())
-            .actionSheet(item: $offsetsToDelete) { offsets in
-                ActionSheet(title: Text("This cannot be undone."), buttons: [
-                    .destructive(Text("Delete Workout"), action: {
-                        self.deleteAt(offsets: offsets)
-                    }),
-                    .cancel()
-                ])
+            .listStyle(.insetGrouped)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    EditButton()
+                }
             }
-            // FIXME: .placeholder() suddenly crashes the app when the last workout is deleted (iOS 13.4)
-            .placeholder(show: workouts.isEmpty,
-                         Text("Your finished workouts will appear here.")
-                            .multilineTextAlignment(.center)
-                            .foregroundColor(.secondary)
-                            .padding()
-            )
-            .navigationBarTitle(Text("History"))
-            
-            // Placeholder
-            Text("No workout selected")
-                .foregroundColor(.secondary)
+            .confirmationDialog("This cannot be undone.", isPresented: Binding(isPresenting: $offsetsToDelete), titleVisibility: .visible, presenting: offsetsToDelete) { offsets in
+                Button("Delete Workout", role: .destructive) {
+                    self.deleteAt(offsets: offsets)
+                }
+            }
+            .overlay {
+                if workouts.isEmpty {
+                    ContentUnavailableView("No Workouts", systemImage: "clock", description: Text("Your finished workouts will appear here."))
+                }
+            }
+            .navigationTitle(Text("History"))
         }
-        .padding(.leading, UIDevice.current.userInterfaceIdiom == .pad ? 1 : 0) // hack that makes the master view show on iPad on portrait mode
         .overlay(ActivitySheet(activityItems: self.$activityItems))
     }
 }

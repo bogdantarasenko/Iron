@@ -38,7 +38,7 @@ struct ActivityLast7DaysCell_Previews: PreviewProvider {
             List {
                 ActivitySummaryLast7DaysCell()
                     .mockEnvironment(weightUnit: .metric)
-            }.listStyleCompat_InsetGroupedListStyle()
+            }.listStyle(.insetGrouped)
         }
     }
 }

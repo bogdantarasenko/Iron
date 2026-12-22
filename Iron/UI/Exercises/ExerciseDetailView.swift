@@ -15,8 +15,6 @@ struct ExerciseDetailView : View {
     @Environment(\.managedObjectContext) var managedObjectContext
     var exercise: Exercise
     
-    @State private var showOptionsMenu = false
-    
     @State private var activeSheet: SheetType?
     
     private enum SheetType: Identifiable {
@@ -75,32 +73,34 @@ struct ExerciseDetailView : View {
         min(geometry.size.width, (geometry.size.height - geometry.safeAreaInsets.top - geometry.safeAreaInsets.bottom) * 0.7)
     }
     
-    private var closeSheetButton: some View {
-        Button("Close") {
-            self.activeSheet = nil
+    private var closeSheetButton: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(role: .close) {
+                self.activeSheet = nil
+            }
         }
     }
     
     private var exerciseHistorySheet: some View {
-        NavigationView {
+        NavigationStack {
             ExerciseHistoryView(exercise: self.exercise)
-                .navigationBarTitle("History", displayMode: .inline)
-                .navigationBarItems(leading: closeSheetButton)
+                .navigationTitle("History")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { closeSheetButton }
                 .environmentObject(self.settingsStore)
                 .environment(\.managedObjectContext, self.managedObjectContext)
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     private var exerciseStatisticsSheet: some View {
-        NavigationView {
+        NavigationStack {
             ExerciseStatisticsView(exercise: self.exercise)
-                .navigationBarTitle("Statistics", displayMode: .inline)
-                .navigationBarItems(leading: closeSheetButton)
+                .navigationTitle("Statistics")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { closeSheetButton }
                 .environmentObject(self.settingsStore)
                 .environment(\.managedObjectContext, self.managedObjectContext)
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     private func imageSection(geometry: GeometryProxy) -> some View {
@@ -176,26 +176,23 @@ struct ExerciseDetailView : View {
         }
     }
     
-    private var options: [ActionSheet.Button] {
-        var options: [ActionSheet.Button] = [
-            .default(Text("History"), action: {
-                self.activeSheet = .history
-            }),
-            .default(Text("Statistics"), action: {
-                self.activeSheet = .statistics
-            })
-        ]
-        if exerciseStore.isHidden(exercise: exercise) {
-            options.append(.default(Text("Unhide"), action: {
-                self.exerciseStore.show(exercise: self.exercise)
-            }))
-        } else if !exercise.isCustom {
-            options.append(.default(Text("Hide"), action: {
-                self.exerciseStore.hide(exercise: self.exercise)
-            }))
+    @ViewBuilder
+    private var options: some View {
+        Button("History", systemImage: "clock") {
+            self.activeSheet = .history
         }
-        options.append(.cancel())
-        return options
+        Button("Statistics", systemImage: "chart.bar") {
+            self.activeSheet = .statistics
+        }
+        if exerciseStore.isHidden(exercise: exercise) {
+            Button("Unhide", systemImage: "eye") {
+                self.exerciseStore.show(exercise: self.exercise)
+            }
+        } else if !exercise.isCustom {
+            Button("Hide", systemImage: "eye.slash") {
+                self.exerciseStore.hide(exercise: self.exercise)
+            }
+        }
     }
     
     var body: some View {
@@ -229,22 +226,17 @@ struct ExerciseDetailView : View {
                     self.aliasSection
                 }
             }
-            .listStyleCompat_InsetGroupedListStyle()
+            .listStyle(.insetGrouped)
         }
         .sheet(item: $activeSheet) { type in
             self.sheetView(type: type)
         }
-        .actionSheet(isPresented: $showOptionsMenu) {
-            ActionSheet(title: Text("Exercise"), message: nil, buttons: options)
-        }
-        .navigationBarTitle(Text(exercise.title), displayMode: .inline)
-        .navigationBarItems(trailing:
-            HStack(spacing: NAVIGATION_BAR_SPACING) {
-                Button(action: {
-                    self.showOptionsMenu = true
-                }) {
-                    Image(systemName: "ellipsis")
-                        .padding([.leading, .top, .bottom])
+        .navigationTitle(Text(exercise.title))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Menu("Exercise", systemImage: "ellipsis") {
+                    options
                 }
                 if exercise.isCustom {
                     Button("Edit") {
@@ -252,14 +244,14 @@ struct ExerciseDetailView : View {
                     }
                 }
             }
-        )
+        }
     }
 }
 
 #if DEBUG
 struct ExerciseDetailView_Previews : PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             ExerciseDetailView(exercise: ExerciseStore.shared.exercises.first(where: { $0.everkineticId == 99 })!)
                 .mockEnvironment(weightUnit: .metric)
         }

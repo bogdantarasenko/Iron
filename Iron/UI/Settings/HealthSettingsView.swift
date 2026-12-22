@@ -43,7 +43,8 @@ struct HealthSettingsView: View {
                 .disabled(updating) // wait for updating to finish before allowing to tap again
             }
         }
-        .navigationBarTitle("Apple Health", displayMode: .inline)
+        .navigationTitle("Apple Health")
+        .navigationBarTitleDisplayMode(.inline)
         .alert(item: $updateResult) { updateResultHolder in
             self.updateResultAlert(updateResult: updateResultHolder.value)
         }

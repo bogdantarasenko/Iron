@@ -10,7 +10,7 @@ import SwiftUI
 import WorkoutDataKit
 
 struct EditCustomExerciseSheet: View {
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var exerciseStore: ExerciseStore
     @State private var exerciseValues: EditCustomExerciseView.ExerciseValues
     private let exercise: Exercise
@@ -45,22 +45,25 @@ struct EditCustomExerciseSheet: View {
                 .sorted { $0.shortDisplayTitle < $1.shortDisplayTitle }
                 .map { $0.muscle }
             self.exerciseStore.updateCustomExercise(with: self.exercise.uuid, title: title, description: description.isEmpty ? nil : description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, type: self.exerciseValues.type)
-            self.presentationMode.wrappedValue.dismiss()
+            self.dismiss()
         }.disabled(!canSave)
     }
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             EditCustomExerciseView(exerciseValues: $exerciseValues)
-                .navigationBarTitle("Edit Exercise", displayMode: .inline)
-                .navigationBarItems(
-                    leading:
-                    Button("Cancel") {
-                        self.presentationMode.wrappedValue.dismiss()
-                    },
-                    trailing: saveButton
-                )
+                .navigationTitle("Edit Exercise")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel", role: .cancel) {
+                            self.dismiss()
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        saveButton
+                    }
+                }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
 }

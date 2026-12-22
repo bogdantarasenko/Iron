@@ -27,7 +27,8 @@ struct WatchSettingsView: View {
                 }
             }
         }
-        .navigationBarTitle("Apple Watch", displayMode: .inline)
+        .navigationTitle("Apple Watch")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

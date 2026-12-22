@@ -27,37 +27,21 @@ struct StartWorkoutView: View {
     }
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
-                if #available(iOS 15.0, *) {
-                    Button {
-                        Workout.create(context: self.managedObjectContext).startOrCrash()
-                    } label: {
-                        HStack {
-                            Spacer()
-                            Text("Start Workout").font(.headline)
-                            Spacer()
-                        }
-                        .padding(6)
+                Button {
+                    Workout.create(context: self.managedObjectContext).startOrCrash()
+                } label: {
+                    HStack {
+                        Spacer()
+                        Text("Start Workout").font(.headline)
+                        Spacer()
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
-                    .buttonStyle(.borderedProminent)
-                } else {
-                    Button {
-                        Workout.create(context: self.managedObjectContext).startOrCrash()
-                    } label: {
-                        HStack {
-                            Spacer()
-                            Text("Start Workout").font(.headline)
-                            Spacer()
-                        }
-                        .padding(6)
-                    }
-                    .foregroundColor(.white)
-                    .listRowBackground(Color.accentColor)
-                    .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .padding(6)
                 }
+                .listRowBackground(Color.clear)
+                .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
+                .buttonStyle(.glassProminent)
                 
                 ForEach(workoutPlans) { workoutPlan in
                     Section {
@@ -85,18 +69,14 @@ struct StartWorkoutView: View {
                     }
                 }
             }
-            .listStyleCompat_InsetGroupedListStyle()
-            .navigationBarTitle("Workout")
-            .actionSheet(item: $offsetsToDelete) { offsets in
-                ActionSheet(title: Text("This cannot be undone."), buttons: [
-                    .destructive(Text("Delete Workout Plan"), action: {
-                        self.deleteAt(offsets: offsets)
-                    }),
-                    .cancel()
-                ])
+            .listStyle(.insetGrouped)
+            .navigationTitle("Workout")
+            .confirmationDialog("This cannot be undone.", isPresented: Binding(isPresenting: $offsetsToDelete), titleVisibility: .visible, presenting: offsetsToDelete) { offsets in
+                Button("Delete Workout Plan", role: .destructive) {
+                    self.deleteAt(offsets: offsets)
+                }
             }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     private func newWorkoutPlan() {
@@ -134,19 +114,13 @@ private struct WorkoutPlanCell: View {
                 Text(workoutPlan.displayTitle).font(.headline)
             }
             .contextMenu {
-                Button(action: {
+                Button("Duplicate", systemImage: "doc.on.doc") {
                     _ = self.workoutPlan.duplicate(context: self.managedObjectContext)
                     self.managedObjectContext.saveOrCrash()
-                }) {
-                    Text("Duplicate")
-                    Image(systemName: "doc.on.doc")
                 }
-                Button(action: {
+                Button("Delete", systemImage: "trash", role: .destructive) {
                     self.managedObjectContext.delete(self.workoutPlan)
                     self.managedObjectContext.saveOrCrash()
-                }) {
-                    Text("Delete")
-                    Image(systemName: "trash")
                 }
             }
         }

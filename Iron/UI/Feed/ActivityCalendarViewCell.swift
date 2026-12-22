@@ -7,8 +7,11 @@
 //
 
 import SwiftUI
+import WorkoutDataKit
 
 struct ActivityCalendarViewCell: View {
+    var onSelectWorkout: (Workout) -> Void = { _ in }
+    
     @State private var workoutsLast28Days = WorkoutsLast28DaysKey.defaultValue
     
     var body: some View {
@@ -37,7 +40,7 @@ struct ActivityCalendarViewCell: View {
             
             Divider()
             
-            ActivityCalendarView()
+            ActivityCalendarView(onSelectWorkout: onSelectWorkout)
                 .frame(height: 250)
                 .onPreferenceChange(WorkoutsLast28DaysKey.self, perform: { value in
                     workoutsLast28Days = value
@@ -58,7 +61,7 @@ struct ActivityCalendarViewCell_Previews: PreviewProvider {
             List {
                 ActivityCalendarViewCell()
                     .mockEnvironment(weightUnit: .metric)
-            }.listStyleCompat_InsetGroupedListStyle()
+            }.listStyle(.insetGrouped)
         }
     }
 }

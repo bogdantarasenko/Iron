@@ -44,7 +44,7 @@ struct ExerciseHistoryView : View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
     }
 }
 

@@ -62,7 +62,7 @@ struct WorkoutRoutineExerciseView: View {
     private var workoutRoutineSets: some View {
         ForEach(indexedWorkoutRoutineSets(for: workoutRoutineExercise), id: \.1.id) { (index, workoutRoutineSet) in
             WorkoutRoutineSetCell(workoutRoutineSet: workoutRoutineSet, index: index, isSelected: self.selectedWorkoutRoutineSet == workoutRoutineSet)
-                .background(Color.fakeClear) // hack that allows tap gesture to work (13.1 beta2)
+                .contentShape(Rectangle())
                 .onTapGesture {
                     guard self.editMode?.wrappedValue != .active else { return }
                     if self.selectedWorkoutRoutineSet?.hasChanges ?? false {
@@ -123,7 +123,6 @@ struct WorkoutRoutineExerciseView: View {
         let sets = self.workoutRoutineSets(for: self.workoutRoutineExercise)
         
         return VStack(spacing: 0) {
-            Divider()
             WorkoutRoutineSetEditor(
                 workoutRoutineSet: self.selectedWorkoutRoutineSet!,
                 overwriteRepetitionsMin: $editorRepetitionsMin,
@@ -138,58 +137,48 @@ struct WorkoutRoutineExerciseView: View {
                         self.select(set: nil)
                     }
             })
-            .background(Color(.systemFill).opacity(0.5))
         }
-        .transition(AnyTransition.move(edge: .bottom))
+        .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .padding(.horizontal, 8)
+        .padding(.bottom, 8)
+        .transition(AnyTransition.move(edge: .bottom).combined(with: .opacity))
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            List {
-                Section {
-                    TextField("Comment", text: workoutRoutineExerciseComment, onEditingChanged: { isEditingTextField in
-                        if !isEditingTextField {
-                            self.adjustAndSaveWorkoutRoutineExerciseCommentInput()
-                        }
-                    })
-                    
-                    workoutRoutineSets
-                    addSetButton
-                }
+        List {
+            Section {
+                TextField("Comment", text: workoutRoutineExerciseComment, onEditingChanged: { isEditingTextField in
+                    if !isEditingTextField {
+                        self.adjustAndSaveWorkoutRoutineExerciseCommentInput()
+                    }
+                })
+                
+                workoutRoutineSets
+                addSetButton
             }
-            .listStyleCompat_InsetGroupedListStyle()
-            
+        }
+        .listStyle(.insetGrouped)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if selectedWorkoutRoutineSet != nil &&
                 (self.workoutRoutineExercise.workoutRoutineSets?.contains(self.selectedWorkoutRoutineSet!) ?? false) &&
                 editMode?.wrappedValue != .active {
                 workoutRoutineSetEditor
             }
         }
-        .navigationBarTitle(Text(workoutRoutineExercise.exercise(in: exerciseStore.exercises)?.title ?? ""), displayMode: .inline)
-        .navigationBarItems(trailing:
-            HStack(spacing: NAVIGATION_BAR_SPACING) {
-                iOS13_3.map { // otherwise crashes when going back on iOS 13.2.2
-                    workoutRoutineExercise.exercise(in: exerciseStore.exercises).map {
-                        NavigationLink(destination: ExerciseDetailView(exercise: $0)) {
-                                Image(systemName: "info.circle")
-                                    .padding([.leading, .top, .bottom])
-                        }
+        .navigationTitle(Text(workoutRoutineExercise.exercise(in: exerciseStore.exercises)?.title ?? ""))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let exercise = workoutRoutineExercise.exercise(in: exerciseStore.exercises) {
+                    NavigationLink(destination: ExerciseDetailView(exercise: exercise)) {
+                        Label("Exercise Info", systemImage: "info.circle")
                     }
                 }
                 EditButton()
             }
-        )
+        }
         .onDisappear {
             self.managedObjectContext.saveOrCrash()
-        }
-    }
-    
-    // kind of a hack
-    private var iOS13_3: Void? {
-        if #available(iOS 13.3, *) {
-            return ()
-        } else {
-            return nil
         }
     }
 }

@@ -23,7 +23,7 @@ struct ExerciseMultiSelectionView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
         .environment(\.editMode, .constant(.active))
     }
 }

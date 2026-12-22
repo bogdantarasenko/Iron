@@ -8,45 +8,17 @@
 
 import SwiftUI
 
-struct TextCaseNil: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(iOS 14.0, *) {
-            content.textCase(nil)
-        } else {
-            content
-        }
-    }
-}
-
-extension View {
-    @ViewBuilder
-    func textCaseCompat_nil() -> some View {
-        if #available(iOS 14.0, *) {
-            textCase(nil)
-        } else {
-            self
-        }
-    }
-}
-
-extension View {
-    @ViewBuilder
-    func listStyleCompat_InsetGroupedListStyle() -> some View {
-        if #available(iOS 14.0, *) {
-            listStyle(InsetGroupedListStyle())
-        } else {
-            listStyle(GroupedListStyle())
-        }
-    }
-}
-
-extension View {
-    @ViewBuilder
-    func redacted_compat() -> some View {
-        if #available(iOS 14.0, *) {
-            redacted(reason: .placeholder)
-        }
+extension Binding where Value == Bool {
+    /// A binding that is `true` while `item` is non-nil. Setting it to `false` clears `item`.
+    init<T>(isPresenting item: Binding<T?>) {
+        self.init(
+            get: { item.wrappedValue != nil },
+            set: { newValue in
+                if !newValue {
+                    item.wrappedValue = nil
+                }
+            }
+        )
     }
 }
 

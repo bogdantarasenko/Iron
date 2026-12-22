@@ -32,40 +32,19 @@ struct AboutView: View {
                 Button(action: {
                     UIApplication.shared.open(URL(string: "https://github.com/kabouzeid/Iron")!)
                 }) {
-                    if #available(iOS 14.0, *) {
-                        Label("Source Code", image: "github.fill")
-                    } else {
-                        HStack {
-                            Image("github.fill")
-                            Text("Source Code")
-                        }
-                    }
+                    Label("Source Code", image: "github.fill")
                 }
                 
                 Button(action: {
                     UIApplication.shared.open(URL(string: "https://twitter.com/kacodes")!)
                 }) {
-                    if #available(iOS 14.0, *) {
-                        Label("@kacodes", image: "twitter.fill")
-                    } else {
-                        HStack {
-                            Image("twitter.fill")
-                            Text("@kacodes")
-                        }
-                    }
+                    Label("@kacodes", image: "twitter.fill")
                 }
                 
                 Button(action: {
                     UIApplication.shared.open(URL(string: "https://ka.codes")!)
                 }) {
-                    if #available(iOS 14.0, *) {
-                        Label("Website", systemImage: "globe")
-                    } else {
-                        HStack {
-                            Image(systemName: "globe")
-                            Text("Website")
-                        }
-                    }
+                    Label("Website", systemImage: "globe")
                 }
             }
             
@@ -73,18 +52,12 @@ struct AboutView: View {
                 Button {
                     UIApplication.shared.open(URL(string: "https://iron.ka.codes/privacy.html")!)
                 } label: {
-                    if #available(iOS 14.0, *) {
-                        Label("Privacy Policy", systemImage: "hand.raised")
-                    } else {
-                        HStack {
-                            Image("hand.raised")
-                            Text("Privacy Policy")
-                        }
-                    }
+                    Label("Privacy Policy", systemImage: "hand.raised")
                 }
             }
         }
-        .navigationBarTitle("About", displayMode: .inline)
+        .navigationTitle("About")
+        .navigationBarTitleDisplayMode(.inline)
     }
     
     private var versionString: String {
@@ -101,7 +74,7 @@ struct AboutView: View {
 #if DEBUG
 struct AboutView_Previews: PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             AboutView().mockEnvironment(weightUnit: .metric)
         }
     }

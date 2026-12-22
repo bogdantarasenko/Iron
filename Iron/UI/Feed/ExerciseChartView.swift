@@ -7,7 +7,7 @@
 //
 
 import SwiftUI
-import Charts
+import DGCharts
 import WorkoutDataKit
 
 struct ExerciseChartView : View {
@@ -47,19 +47,7 @@ struct ExerciseChartView : View {
     var body: some View {
         ChartsLineChartViewRepresentable(chartData: chartData, xAxisValueFormatter: xAxisFormatter, yAxisValueFormatter: yAxisFormatter, balloonValueFormatter: balloonFormatter, preCustomization: { chartView, data in
             chartView.isUserInteractionEnabled = isEnabled
-            if isEnabled {
-                if #available(iOS 14.0, *) {
-                    chartView.tintColor = UIColor(exercise.muscleGroupColor)
-                } else {
-                    chartView.tintColor = .systemBlue
-                }
-            } else {
-                if #available(iOS 14.0, *) {
-                    chartView.tintColor = UIColor(.accentColor)
-                } else {
-                    chartView.tintColor = .systemBlue
-                }
-            }
+            chartView.tintColor = isEnabled ? UIColor(exercise.muscleGroupColor) : UIColor(.accentColor)
         })
     }
 }

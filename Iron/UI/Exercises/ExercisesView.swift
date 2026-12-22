@@ -16,14 +16,14 @@ struct ExercisesView : View {
         List(exercises, id: \.id) { exercise in
             NavigationLink(exercise.title, destination: ExerciseDetailView(exercise: exercise))
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
     }
 }
 
 #if DEBUG
 struct ExercisesView_Previews : PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             ExercisesView(exercises: ExerciseStore.shared.shownExercises)
                 .mockEnvironment(weightUnit: .metric)
         }

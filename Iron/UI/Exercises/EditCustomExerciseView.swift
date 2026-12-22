@@ -81,16 +81,18 @@ struct EditCustomExerciseView: View {
             }
         }
         .sheet(isPresented: $showingMuscleSelectionSheet) {
-            NavigationView {
+            NavigationStack {
                 MuscleSelectionView(muscles: Exercise.muscleNames, selection: self.$exerciseValues.muscles)
-                    .navigationBarTitle("Select Muscles", displayMode: .inline)
-                    .navigationBarItems(trailing:
-                        Button("Done") {
-                            self.showingMuscleSelectionSheet = false
+                    .navigationTitle("Select Muscles")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") {
+                                self.showingMuscleSelectionSheet = false
+                            }
                         }
-                    )
+                    }
             }
-            .navigationViewStyle(StackNavigationViewStyle())
         }
     }
 }
@@ -139,7 +141,7 @@ struct MuscleSelectionView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
         .environment(\.editMode, .constant(.active))
     }
 }

@@ -13,14 +13,12 @@ struct ExerciseMuscleGroupsView : View {
     @EnvironmentObject var settingsStore: SettingsStore
     @EnvironmentObject var exerciseStore: ExerciseStore
     
-    // select the all exercises tab by default on iPad
-    @State private var allExercisesSelected = UIDevice.current.userInterfaceIdiom == .pad ? true : false
-    
     func exerciseGroupCell(exercises: [Exercise]) -> some View {
         let muscleGroup = exercises.first?.muscleGroup ?? ""
         return NavigationLink(destination:
             ExercisesView(exercises: exercises)
-                .navigationBarTitle(Text(muscleGroup.capitalized), displayMode: .inline)
+                .navigationTitle(Text(muscleGroup.capitalized))
+                .navigationBarTitleDisplayMode(.inline)
         ) {
             HStack {
                 Text(muscleGroup.capitalized)
@@ -38,10 +36,10 @@ struct ExerciseMuscleGroupsView : View {
     }
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
-                    NavigationLink(destination: AllExercisesView(exerciseGroups: exerciseGroups), isActive: $allExercisesSelected) {
+                    NavigationLink(destination: AllExercisesView(exerciseGroups: exerciseGroups)) {
                         HStack {
                             Text("All")
                             Spacer()
@@ -60,7 +58,8 @@ struct ExerciseMuscleGroupsView : View {
                 Section {
                     NavigationLink(destination:
                         CustomExercisesView()
-                            .navigationBarTitle(Text("Custom"), displayMode: .inline)
+                            .navigationTitle(Text("Custom"))
+                            .navigationBarTitleDisplayMode(.inline)
                     ) {
                         HStack {
                             Text("Custom")
@@ -73,7 +72,8 @@ struct ExerciseMuscleGroupsView : View {
                     if !exerciseStore.hiddenExercises.isEmpty {
                         NavigationLink(destination:
                             ExercisesView(exercises: exerciseStore.hiddenExercises)
-                                .navigationBarTitle(Text("Hidden"), displayMode: .inline)
+                                .navigationTitle(Text("Hidden"))
+                                .navigationBarTitleDisplayMode(.inline)
                         ) {
                             HStack {
                                 Text("Hidden")
@@ -85,10 +85,9 @@ struct ExerciseMuscleGroupsView : View {
                     }
                 }
             }
-            .listStyleCompat_InsetGroupedListStyle()
-            .navigationBarTitle("Exercises")
+            .listStyle(.insetGrouped)
+            .navigationTitle("Exercises")
         }
-        .padding(.leading, UIDevice.current.userInterfaceIdiom == .pad ? 1 : 0) // hack that makes the master view show on iPad on portrait mode
     }
 }
 
@@ -100,16 +99,10 @@ private struct AllExercisesView: View {
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            TextField("Search", text: $filter.filter)
-                .textFieldStyle(SearchTextFieldStyle(text: $filter.filter))
-                .padding()
-            
-            Divider()
-            
-            MuscleGroupSectionedExercisesView(exerciseGroups: filter.exerciseGroups)
-        }
-        .navigationBarTitle(Text("All Exercises"), displayMode: .inline)
+        MuscleGroupSectionedExercisesView(exerciseGroups: filter.exerciseGroups)
+            .searchable(text: $filter.filter)
+            .navigationTitle(Text("All Exercises"))
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 

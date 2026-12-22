@@ -47,7 +47,7 @@ struct PinnedChartViewCell_Previews : PreviewProvider {
                 ExerciseChartViewCell(exercise: ExerciseStore.shared.exercises.first(where: { $0.everkineticId == 42 })!, measurementType: .oneRM)
                     .mockEnvironment(weightUnit: .metric)
                     .previewLayout(.sizeThatFits)
-            }.listStyleCompat_InsetGroupedListStyle()
+            }.listStyle(.insetGrouped)
         }
     }
 }

@@ -25,7 +25,7 @@ struct ExerciseSingleSelectionView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
     }
 }
 

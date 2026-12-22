@@ -47,18 +47,21 @@ struct RestoreBackupView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
         .onAppear(perform: backupStore.fetchBackups)
-        .navigationBarItems(trailing: EditButton())
-        .actionSheet(item: $restoreBackupUrl) { urlHolder in
-            RestoreActionSheet.create(context: self.managedObjectContext, exerciseStore: self.exerciseStore, data: { try Data(contentsOf: urlHolder.value) }) { result in
-                self.restoreResult = IdentifiableHolder(value: result)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
             }
+        }
+        .restoreBackupConfirmationDialog(item: $restoreBackupUrl, context: self.managedObjectContext, exerciseStore: self.exerciseStore, data: { try Data(contentsOf: $0) }) { result in
+            self.restoreResult = IdentifiableHolder(value: result)
         }
         .alert(item: $restoreResult) { restoreResultHolder in
             RestoreActionSheet.restoreResultAlert(restoreResult: restoreResultHolder.value)
         }
-        .navigationBarTitle("Restore Backup", displayMode: .inline)
+        .navigationTitle("Restore Backup")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -66,22 +69,13 @@ import CoreData
 enum RestoreActionSheet {
     typealias RestoreResult = Result<Void, Error>
     
-    static func create(context: NSManagedObjectContext, exerciseStore: ExerciseStore, data: @escaping () throws -> Data, completion: @escaping (RestoreResult) -> Void) -> ActionSheet {
-        ActionSheet(
-            title: Text("Restore Backup"),
-            message: Text("This cannot be undone. All your workouts and custom exercises will be replaced with the ones from the backup. Your settings are not affected."),
-            buttons: [
-                .destructive(Text("Restore"), action: {
-                    do {
-                        try IronBackup.restoreBackupData(data: data(), managedObjectContext: context, exerciseStore: exerciseStore)
-                        completion(.success(()))
-                    } catch {
-                        completion(.failure(error))
-                    }
-                }),
-                .cancel()
-            ]
-        )
+    static func restore(context: NSManagedObjectContext, exerciseStore: ExerciseStore, data: () throws -> Data) -> RestoreResult {
+        do {
+            try IronBackup.restoreBackupData(data: data(), managedObjectContext: context, exerciseStore: exerciseStore)
+            return .success(())
+        } catch {
+            return .failure(error)
+        }
     }
     
     static func restoreResultAlert(restoreResult: RestoreResult) -> Alert {
@@ -107,6 +101,18 @@ enum RestoreActionSheet {
                 errorMessage = error.localizedDescription
             }
             return Alert(title: Text("Restore Failed"), message: Text(errorMessage))
+        }
+    }
+}
+
+extension View {
+    func restoreBackupConfirmationDialog<T>(item: Binding<IdentifiableHolder<T>?>, context: NSManagedObjectContext, exerciseStore: ExerciseStore, data: @escaping (T) throws -> Data, completion: @escaping (RestoreActionSheet.RestoreResult) -> Void) -> some View {
+        confirmationDialog("Restore Backup", isPresented: Binding(isPresenting: item), titleVisibility: .visible, presenting: item.wrappedValue) { holder in
+            Button("Restore", role: .destructive) {
+                completion(RestoreActionSheet.restore(context: context, exerciseStore: exerciseStore, data: { try data(holder.value) }))
+            }
+        } message: { _ in
+            Text("This cannot be undone. All your workouts and custom exercises will be replaced with the ones from the backup. Your settings are not affected.")
         }
     }
 }

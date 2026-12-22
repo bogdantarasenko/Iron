@@ -18,6 +18,7 @@ struct CurrentWorkoutView: View {
     @EnvironmentObject var restTimerStore: RestTimerStore
     @EnvironmentObject var exerciseStore: ExerciseStore
     @EnvironmentObject var settingsStore: SettingsStore
+    @Environment(\.requestReview) private var requestReview
     
     @ObservedObject var workout: Workout
     
@@ -123,19 +124,11 @@ struct CurrentWorkoutView: View {
     }
     
     private func currentWorkoutExerciseDetailView(workoutExercise: WorkoutExercise) -> some View {
-        VStack(spacing: 0) {
-            // on the iPad we have two columns at once so we already have a TimerBannerView
-            if UIDevice.current.userInterfaceIdiom != .pad {
-                if #available(iOS 15.0, *) {
-                    Divider()
-                }
+        WorkoutExerciseDetailView(workoutExercise: workoutExercise)
+            .safeAreaBar(edge: .top) {
                 TimerBannerView(workout: workout)
-                Divider()
             }
-            WorkoutExerciseDetailView(workoutExercise: workoutExercise)
-                .layoutPriority(1)
-                .environmentObject(settingsStore)
-        }
+            .environmentObject(settingsStore)
     }
 
     private func workoutExerciseCell(workoutExercise: WorkoutExercise) -> some View {
@@ -170,12 +163,6 @@ struct CurrentWorkoutView: View {
         }
     }
     
-    private var closeSheetButton: some View {
-        Button("Close") {
-            self.activeSheet = nil
-        }
-    }
-    
     private func finishWorkout() {
         workout.finishOrCrash()
         
@@ -188,36 +175,38 @@ struct CurrentWorkoutView: View {
         UserDefaults.standard.finishedWorkoutsCount += 1
         if UserDefaults.standard.finishedWorkoutsCount == 6 {
             // ask for review after the user finishes his third workout
-            SKStoreReviewController.requestReview()
+            requestReview()
         }
     }
     
     @State private var finishWorkoutSheetActivityItems: [Any]?
     private var finishWorkoutSheet: some View {
-        NavigationView {
+        NavigationStack {
             WorkoutLog(workout: self.workout)
-                .navigationBarTitle("Summary", displayMode: .inline)
-                .navigationBarItems(
-                    leading: closeSheetButton,
-                    trailing:
-                    HStack(spacing: NAVIGATION_BAR_SPACING) {
-                        Button(action: {
+                .navigationTitle("Summary")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) {
+                            self.activeSheet = nil
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Share", systemImage: "square.and.arrow.up") {
                             guard let logText = self.workout.logText(in: self.exerciseStore.exercises, weightUnit: self.settingsStore.weightUnit) else { return }
                             self.finishWorkoutSheetActivityItems = [logText]
-                        }) {
-                            Image(systemName: "square.and.arrow.up")
                         }
-                        
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
                         Button("Finish") {
                             self.finishWorkout()
                         }
                     }
-                )
+                }
                 .overlay(ActivitySheet(activityItems: $finishWorkoutSheetActivityItems))
                 .environmentObject(settingsStore)
                 .environmentObject(exerciseStore)
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     private func cancelWorkout() {
@@ -234,95 +223,88 @@ struct CurrentWorkoutView: View {
                 // the workout is empty, do not need confirm to cancel
                 self.cancelWorkout()
             } else {
-                guard UIDevice.current.userInterfaceIdiom != .pad else { // TODO: actionSheet not supported on iPad yet (13.2)
-                    self.cancelWorkout()
-                    return
-                }
                 self.showingCancelActionSheet = true
+            }
+        }
+        .confirmationDialog("This cannot be undone.", isPresented: $showingCancelActionSheet, titleVisibility: .visible) {
+            Button("Discard Workout", role: .destructive) {
+                self.cancelWorkout()
             }
         }
     }
     
     var body: some View {
-        NavigationView {
-            VStack(spacing: 0) {
-                if #available(iOS 15.0, *) {
-                    Divider()
+        NavigationStack {
+            List {
+                Section {
+                    // TODO: add clear button
+                    TextField("Title", text: workoutTitle, onEditingChanged: { isEditingTextField in
+                        if !isEditingTextField {
+                            self.adjustAndSaveWorkoutTitleInput()
+                        }
+                    })
+                    TextField("Comment", text: workoutComment, onEditingChanged: { isEditingTextField in
+                        if !isEditingTextField {
+                            self.adjustAndSaveWorkoutCommentInput()
+                        }
+                    })
                 }
-                TimerBannerView(workout: workout)
-                Divider()
-                List {
-                    Section {
-                        // TODO: add clear button
-                        TextField("Title", text: workoutTitle, onEditingChanged: { isEditingTextField in
-                            if !isEditingTextField {
-                                self.adjustAndSaveWorkoutTitleInput()
-                            }
-                        })
-                        TextField("Comment", text: workoutComment, onEditingChanged: { isEditingTextField in
-                            if !isEditingTextField {
-                                self.adjustAndSaveWorkoutCommentInput()
-                            }
-                        })
+                Section(header: Text("Exercises".uppercased())) {
+                    ForEach(workoutExercises) { workoutExercise in
+                        self.workoutExerciseCell(workoutExercise: workoutExercise)
                     }
-                    Section(header: Text("Exercises".uppercased())) {
-                        ForEach(workoutExercises) { workoutExercise in
-                            self.workoutExerciseCell(workoutExercise: workoutExercise)
-                        }
-                        .onDelete { offsets in
-                            let workoutExercises = self.workoutExercises
-                            for i in offsets {
-                                let workoutExercise = workoutExercises[i]
-                                self.managedObjectContext.delete(workoutExercise)
-                                workoutExercise.workout?.removeFromWorkoutExercises(workoutExercise)
-                            }
-                        }
-                        .onMove { source, destination in
-                            var workoutExercises = self.workoutExercises
-                            workoutExercises.move(fromOffsets: source, toOffset: destination)
-                            self.workout.workoutExercises = NSOrderedSet(array: workoutExercises)
-                        }
-                        
-                        Button(action: {
-                            self.activeSheet = .exerciseSelector
-                        }) {
-                            HStack {
-                                Image(systemName: "plus")
-                                Text("Add Exercises")
-                            }
+                    .onDelete { offsets in
+                        let workoutExercises = self.workoutExercises
+                        for i in offsets {
+                            let workoutExercise = workoutExercises[i]
+                            self.managedObjectContext.delete(workoutExercise)
+                            workoutExercise.workout?.removeFromWorkoutExercises(workoutExercise)
                         }
                     }
-                    Section {
-                        Button(action: {
-                            self.activeSheet = .finish
-                        }) {
-                            HStack {
-                                Image(systemName: "checkmark")
-                                Text("Finish Workout")
-                            }
+                    .onMove { source, destination in
+                        var workoutExercises = self.workoutExercises
+                        workoutExercises.move(fromOffsets: source, toOffset: destination)
+                        self.workout.workoutExercises = NSOrderedSet(array: workoutExercises)
+                    }
+                    
+                    Button(action: {
+                        self.activeSheet = .exerciseSelector
+                    }) {
+                        HStack {
+                            Image(systemName: "plus")
+                            Text("Add Exercises")
                         }
                     }
                 }
-                .listStyleCompat_InsetGroupedListStyle()
+                Section {
+                    Button(action: {
+                        self.activeSheet = .finish
+                    }) {
+                        HStack {
+                            Image(systemName: "checkmark")
+                            Text("Finish Workout")
+                        }
+                    }
+                }
             }
-            .navigationBarTitle(Text(workout.displayTitle(in: exerciseStore.exercises)), displayMode: .inline)
-            .navigationBarItems(leading: cancelButton, trailing: EditButton())
-            
-            Text("No exercise selected")
-                .foregroundColor(.secondary)
+            .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                TimerBannerView(workout: workout)
+            }
+            .navigationTitle(Text(workout.displayTitle(in: exerciseStore.exercises)))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    cancelButton
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    EditButton()
+                }
+            }
         }
-        .padding(.leading, UIDevice.current.userInterfaceIdiom == .pad ? 1 : 0) // hack that makes the master view show on iPad on portrait mode
         .sheet(item: $activeSheet) { type in
             self.sheetView(type: type)
         }
-        .actionSheet(isPresented: $showingCancelActionSheet, content: {
-            ActionSheet(title: Text("This cannot be undone."), message: nil, buttons: [
-                .destructive(Text("Discard Workout"), action: {
-                    self.cancelWorkout()
-                }),
-                .cancel()
-            ])
-        })
     }
 }
 

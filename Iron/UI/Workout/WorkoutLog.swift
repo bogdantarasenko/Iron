@@ -54,7 +54,7 @@ struct WorkoutLog: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
     }
 }
 

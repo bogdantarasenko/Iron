@@ -65,68 +65,28 @@ struct WorkoutSetEditor : View {
         return formatter
     }
     
-    private func textButton(label: Text, color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack {
-                Spacer()
-                label
-                    .padding(6)
-                Spacer()
-            }
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .foregroundColor(color)
-            )
-        }
-    }
-    
+    // NOTE: the editor itself sits on a glass panel, so its buttons use the regular bordered styles (no glass on glass)
     private var tagButton: some View {
         Button(action: {
             self.showMoreSheet = true
         }) {
-            HStack(spacing: 0) {
-                Image(systemName: "tag")
-                    .padding(6)
-            }
+            Image(systemName: "tag")
+                .padding(.vertical, 2)
         }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
     }
     
     private var doneButton: some View {
-        textButton(label: Text(workoutSet.isCompleted ? "Ok" : "Complete Set").foregroundColor(.white), color: .accentColor, action: {
-            self.onDone()
-        })
-    }
-    
-    private var nextButton: some View {
-        textButton(label: Text("Next").foregroundColor(.white), color: .accentColor, action: { self.showKeyboard = .repetitions })
-    }
-        
-    private var hideKeyboardButton: some View {
         Button(action: {
-            withAnimation {
-                self.showKeyboard = .none
-            }
+            self.onDone()
         }) {
-            HStack {
-                Spacer()
-                ZStack {
-                    Text("More") // placeholder for button size
-                        .foregroundColor(.clear)
-                        .padding(6)
-                    HStack {
-                        Image(systemName: "keyboard")
-                            .foregroundColor(.secondary)
-                        Image(systemName: "chevron.compact.down")
-                            .foregroundColor(.secondary)
-                    }
-                }
-                Spacer()
-            }
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .foregroundColor(Color(UIColor.systemFill))
-            )
+            Text(workoutSet.isCompleted ? "Ok" : "Complete Set")
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 2)
         }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
     }
     
     private var weightStepSize: Double {
@@ -181,16 +141,18 @@ struct WorkoutSetEditor : View {
     }
     
     private var moreSheet: some View {
-        NavigationView {
+        NavigationStack {
             MoreView(workoutSet: workoutSet)
-                .navigationBarTitle(Text(workoutSet.displayTitle(weightUnit: settingsStore.weightUnit)), displayMode: .inline)
-                .navigationBarItems(leading:
-                    Button("Close") {
-                        self.showMoreSheet = false
+                .navigationTitle(Text(workoutSet.displayTitle(weightUnit: settingsStore.weightUnit)))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) {
+                            self.showMoreSheet = false
+                        }
                     }
-            )
+                }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     private var keyboard: some View {
@@ -229,10 +191,7 @@ struct WorkoutSetEditor : View {
                         Image(systemName: self.showKeyboard == .weight ? "arrow.right" : "checkmark")
                             .padding()
                             .foregroundColor(.white)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .foregroundColor(Color.accentColor)
-                        )
+                            .background(Color.accentColor, in: Capsule())
                             .frame(width: geometry.size.width / 4, height: geometry.size.height / 4)
                     }
                 }
@@ -357,7 +316,7 @@ private struct MoreView: View {
                     Image(systemName: "checkmark")
                         .foregroundColor(.secondary)
                 }
-            }.background(Color.fakeClear)
+            }.contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -380,7 +339,7 @@ private struct MoreView: View {
                     Image(systemName: "checkmark")
                         .foregroundColor(.secondary)
                 }
-            }.background(Color.fakeClear)
+            }.contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -427,7 +386,7 @@ private struct MoreView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
         .alert(item: $activeAlert) { self.alertFor(type: $0) }
     }
 }

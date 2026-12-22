@@ -126,9 +126,14 @@ struct WorkoutRoutineView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
-        .navigationBarTitle(Text(workoutRoutine.displayTitle), displayMode: .inline)
-        .navigationBarItems(trailing: EditButton())
+        .listStyle(.insetGrouped)
+        .navigationTitle(Text(workoutRoutine.displayTitle))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+        }
         .sheet(isPresented: self.$showExerciseSelector) {
             self.exerciseSelectorSheet
         }
@@ -138,7 +143,7 @@ struct WorkoutRoutineView: View {
 #if DEBUG
 struct WorkoutRoutineView_Previews: PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             WorkoutRoutineView(workoutRoutine: MockWorkoutData.metric.workoutRoutine)
                 .mockEnvironment(weightUnit: .metric)
         }

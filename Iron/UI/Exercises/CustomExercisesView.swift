@@ -51,10 +51,6 @@ struct CustomExercisesView: View {
                     .environmentObject(self.settingsStore))
             }
             .onDelete { offsets in
-                guard UIDevice.current.userInterfaceIdiom != .pad else { // TODO: actionSheet not supported on iPad yet (13.2)
-                    self.deleteAtOffsets(offsets: offsets)
-                    return
-                }
                 self.offsetsToDelete = offsets
             }
             Button(action: {
@@ -66,18 +62,21 @@ struct CustomExercisesView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
-        .navigationBarItems(trailing: EditButton())
+        .listStyle(.insetGrouped)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+        }
         .sheet(item: $activeSheet, content: { type in
             self.sheetView(type: type)
         })
-        .actionSheet(item: $offsetsToDelete) { offsets in
-            ActionSheet(title: Text("This cannot be undone."), message: Text("Warning: Any set belonging to this exercise will be deleted."), buttons: [
-                .destructive(Text("Delete"), action: {
-                    self.deleteAtOffsets(offsets: offsets)
-                }),
-                .cancel()
-            ])
+        .confirmationDialog("This cannot be undone.", isPresented: Binding(isPresenting: $offsetsToDelete), titleVisibility: .visible, presenting: offsetsToDelete) { offsets in
+            Button("Delete", role: .destructive) {
+                self.deleteAtOffsets(offsets: offsets)
+            }
+        } message: { _ in
+            Text("Warning: Any set belonging to this exercise will be deleted.")
         }
     }
     

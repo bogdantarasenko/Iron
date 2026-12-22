@@ -73,46 +73,36 @@ struct LastWorkoutWidgetEntryView : View {
     }
 
     var body: some View {
-        ZStack {
-            Color(.systemGroupedBackground)
-            VStack(alignment: .leading) {
-                Spacer()
-                
-                Text("Activity")
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                
-                Spacer()
-                
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text("Last Workout")
-                            .font(.subheadline)
-                            .foregroundColor(Color.white.opacity(0.8))
-                        
-                        if let days = daysSinceLastWorkout {
-                            Text(String(days))
-                                .font(.system(.title3, design: .rounded))
-                                .foregroundColor(.white)
-                                +
-                                Text(" ")
-                                +
-                                Text(days == 1 ? "day" : "days")
-                                .font(.system(.body, design: .rounded))
-                        } else {
-                            Text("-")
-                                .font(.system(.title3, design: .rounded))
-                        }
-                    }
-                    .foregroundColor(Color.white.opacity(0.9))
-                    .padding(8)
+        VStack(alignment: .leading) {
+            Spacer()
+            
+            Text("Activity")
+                .font(.headline)
+                .foregroundColor(.primary)
+            
+            Spacer()
+            
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("Last Workout")
+                        .font(.subheadline)
+                        .foregroundColor(Color.white.opacity(0.8))
                     
-                    Spacer()
+                    if let days = daysSinceLastWorkout {
+                        Text("\(Text(String(days)).font(.system(.title3, design: .rounded)).foregroundColor(.white)) \(Text(days == 1 ? "day" : "days").font(.system(.body, design: .rounded)))")
+                    } else {
+                        Text("-")
+                            .font(.system(.title3, design: .rounded))
+                    }
                 }
-                .background(ContainerRelativeShape().fill(Color.accentColor))
+                .foregroundColor(Color.white.opacity(0.9))
+                .padding(8)
+                
+                Spacer()
             }
-            .padding()
+            .background(ContainerRelativeShape().fill(Color.accentColor))
         }
+        .containerBackground(Color(.systemGroupedBackground), for: .widget)
     }
 }
 

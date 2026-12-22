@@ -54,7 +54,7 @@ struct EditCurrentWorkoutTimeView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
     }
 }
 

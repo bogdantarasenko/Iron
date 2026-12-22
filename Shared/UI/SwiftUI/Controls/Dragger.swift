@@ -204,13 +204,10 @@ struct Dragger : View {
                 
                 Spacer()
             }
-            // This is a hack since tap gesture currently doesn't work on Space that hasn't a background (beta6)
-            .overlay(
-                Color.fakeClear
-                    .onTapGesture {
-                        self.onTextTapped()
-                    }
-            )
+            .contentShape(Rectangle())
+            .onTapGesture {
+                self.onTextTapped()
+            }
 //            .animation(.none) // prevents "..." being displayed when number length changes and animation is activated
 
             Image(systemName: "line.horizontal.3")

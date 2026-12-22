@@ -160,7 +160,7 @@ struct WorkoutExerciseDetailView : View {
         ForEach(indexedWorkoutSets(for: workoutExercise), id: \.1.id) { (index, workoutSet) in
             WorkoutSetCell(workoutSet: workoutSet, index: index, colorMode: self.selectedWorkoutSet == workoutSet ? .selected : self.shouldHighlightRow(for: workoutSet) ? .activated : .deactivated, isPlaceholder: !workoutSet.isCompleted && workoutSet != self.firstUncompletedSet, showCompleted: self.isCurrentWorkout, showUpNextIndicator: self.firstUncompletedSet == workoutSet)
 //                .listRowBackground(self.selectedWorkoutSet == workoutSet && self.editMode?.wrappedValue != .active ? Color(UIColor.systemGray4) : nil)
-                .background(Color.fakeClear) // hack that allows tap gesture to work (13.1 beta2)
+                .contentShape(Rectangle())
                 .onTapGesture {
                     guard self.editMode?.wrappedValue != .active else { return }
                     if self.selectedWorkoutSet?.hasChanges ?? false {
@@ -257,84 +257,78 @@ struct WorkoutExerciseDetailView : View {
     }
     
     private var workoutSetEditor: some View {
-        VStack(spacing: 0) {
-            Divider()
-            WorkoutSetEditor(workoutSet: self.selectedWorkoutSet!, onDone: {
-                guard let set = self.selectedWorkoutSet else { return }
+        WorkoutSetEditor(workoutSet: self.selectedWorkoutSet!, onDone: {
+            guard let set = self.selectedWorkoutSet else { return }
+            
+            if !set.isCompleted {
+                 assert(self.isCurrentWorkout)
+                // these preconditions should never ever happen, but just to be sure
+                precondition(set.weightValue >= 0)
+                precondition(set.repetitionsValue >= 0)
+                set.isCompleted = true
+                let workout = set.workoutExercise?.workout
+                workout?.start = workout?.start ?? Date()
                 
-                if !set.isCompleted {
-                     assert(self.isCurrentWorkout)
-                    // these preconditions should never ever happen, but just to be sure
-                    precondition(set.weightValue >= 0)
-                    precondition(set.repetitionsValue >= 0)
-                    set.isCompleted = true
-                    let workout = set.workoutExercise?.workout
-                    workout?.start = workout?.start ?? Date()
-                    
-                    if #available(iOS 14, *) { // fixed in iOS 14.0
-                        self.moveWorkoutExerciseBehindLastBegun() // this causes a "jump back" bug since iOS 13.4
-                    }
-                    
-                    let feedbackGenerator = UINotificationFeedbackGenerator()
-                    feedbackGenerator.prepare()
-                    feedbackGenerator.notificationOccurred(.success)
-                    AudioServicesPlaySystemSound(1103) // Tink sound
-                    
-                    self.restTimerStore.restTimerDuration = self.restTimerDuration
-                    self.restTimerStore.restTimerStart = Date() // start the rest timer
-                }
-                self.select(set: self.firstUncompletedSet)
+                self.moveWorkoutExerciseBehindLastBegun()
                 
-                self.managedObjectContext.saveOrCrash()
-            })
-            .background(Color(.systemFill).opacity(0.5))
-        }
-        .transition(AnyTransition.move(edge: .bottom))
+                let feedbackGenerator = UINotificationFeedbackGenerator()
+                feedbackGenerator.prepare()
+                feedbackGenerator.notificationOccurred(.success)
+                AudioServicesPlaySystemSound(1103) // Tink sound
+                
+                self.restTimerStore.restTimerDuration = self.restTimerDuration
+                self.restTimerStore.restTimerStart = Date() // start the rest timer
+            }
+            self.select(set: self.firstUncompletedSet)
+            
+            self.managedObjectContext.saveOrCrash()
+        })
+        .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .padding(.horizontal, 8)
+        .padding(.bottom, 8)
+        .transition(AnyTransition.move(edge: .bottom).combined(with: .opacity))
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            List {
-                Section {
-                    TextField("Comment", text: workoutExerciseComment, onEditingChanged: { isEditingTextField in
-                        if !isEditingTextField {
-                            self.adjustAndSaveWorkoutExerciseCommentInput()
-                        }
-                    })
+        List {
+            Section {
+                TextField("Comment", text: workoutExerciseComment, onEditingChanged: { isEditingTextField in
+                    if !isEditingTextField {
+                        self.adjustAndSaveWorkoutExerciseCommentInput()
+                    }
+                })
 
-                    currentWorkoutSets
-                    addSetButton
-                }
-                
-                historyWorkoutSets
+                currentWorkoutSets
+                addSetButton
             }
-            .listStyleCompat_InsetGroupedListStyle()
             
+            historyWorkoutSets
+        }
+        .listStyle(.insetGrouped)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if selectedWorkoutSet != nil &&
                 (self.workoutExercise.workoutSets?.contains(self.selectedWorkoutSet!) ?? false) &&
                 editMode?.wrappedValue != .active {
                 workoutSetEditor
             } // TODO: else if workoutExercise is finished, show next exercise / finish workout button
-            
+        }
+        .navigationDestination(isPresented: $showExerciseInfo) {
             if let exercise = workoutExercise.exercise(in: exerciseStore.exercises) {
-                NavigationLink(destination: ExerciseDetailView(exercise: exercise).environmentObject(self.settingsStore), isActive: $showExerciseInfo) { EmptyView() }
+                ExerciseDetailView(exercise: exercise).environmentObject(self.settingsStore)
             }
         }
-        .navigationBarTitle(Text(workoutExercise.exercise(in: exerciseStore.exercises)?.title ?? ""), displayMode: .inline)
-        .navigationBarItems(trailing:
-            HStack(spacing: NAVIGATION_BAR_SPACING) {
+        .navigationTitle(Text(workoutExercise.exercise(in: exerciseStore.exercises)?.title ?? ""))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 if workoutExercise.exercise(in: exerciseStore.exercises) != nil {
-                    // Use Button because NavigationLink in navigation bar works unreliable (iOS 14)
-                    Button(action: {
+                    Button("Exercise Info", systemImage: "info.circle") {
                         showExerciseInfo = true
-                    }, label: {
-                        Image(systemName: "info.circle")
-                            .padding([.leading, .top, .bottom])
-                    })
+                    }
                 }
                 EditButton()
             }
-        )
+        }
         .onAppear {
             self.select(set: self.firstUncompletedSet, forceNoAnimation: true)
 //            self.fetchWorkoutExerciseHistory()
@@ -343,21 +337,12 @@ struct WorkoutExerciseDetailView : View {
             self.managedObjectContext.saveOrCrash()
         }
     }
-    
-    // kind of a hack
-    private var iOS13_3: Void? {
-        if #available(iOS 13.3, *) {
-            return ()
-        } else {
-            return nil
-        }
-    }
 }
 
 #if DEBUG
 struct WorkoutExerciseDetailView_Previews : PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             WorkoutExerciseDetailView(workoutExercise: MockWorkoutData.metricRandom.workoutExercise)
                 .mockEnvironment(weightUnit: .metric)
         }

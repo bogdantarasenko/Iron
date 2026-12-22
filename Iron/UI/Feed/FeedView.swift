@@ -16,6 +16,7 @@ struct FeedView : View {
     @ObservedObject private var pinnedChartsStore = PinnedChartsStore.shared
     
     @State private var activeSheet: SheetType?
+    @State private var selectedWorkout: Workout?
     
     private enum SheetType: Identifiable {
         case pinnedChartSelector
@@ -41,10 +42,10 @@ struct FeedView : View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
-                    ActivityCalendarViewCell()
+                    ActivityCalendarViewCell(onSelectWorkout: { selectedWorkout = $0 })
                 }
                 
                 Section {
@@ -72,14 +73,20 @@ struct FeedView : View {
                     }
                 }
             }
-            .listStyleCompat_InsetGroupedListStyle()
-            .navigationBarTitle(Text("Feed"))
-            .navigationBarItems(trailing: Button("Edit") { activeSheet = .pinnedChartEditor })
+            .listStyle(.insetGrouped)
+            .navigationTitle(Text("Feed"))
+            .navigationDestination(item: $selectedWorkout) { workout in
+                WorkoutDetailView(workout: workout)
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Edit") { activeSheet = .pinnedChartEditor }
+                }
+            }
             .sheet(item: $activeSheet) { type in
                 sheetView(type: type)
             }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
 }
 
@@ -87,14 +94,10 @@ private struct PinnedChartEditSheet: View {
     @EnvironmentObject var pinnedChartsStore: PinnedChartsStore
     @EnvironmentObject var exerciseStore: ExerciseStore
     
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismiss
     
     var body: some View {
-        VStack(spacing: 0) {
-            SheetBar(title: "Edit Charts", leading: Button("Close") { self.presentationMode.wrappedValue.dismiss() }, trailing: EmptyView()).padding()
-            
-            Divider()
-            
+        NavigationStack {
             List {
                 ForEach(pinnedChartsStore.pinnedCharts, id: \.self) { chart in
                     Text((exerciseStore.find(with: chart.exerciseUuid)?.title ?? "Unknown Exercise") + " (\(chart.measurementType.title))")
@@ -106,28 +109,30 @@ private struct PinnedChartEditSheet: View {
                     self.pinnedChartsStore.pinnedCharts.move(fromOffsets: source, toOffset: destination)
                 }
             }
-            .listStyleCompat_InsetGroupedListStyle()
-            .placeholder(show: pinnedChartsStore.pinnedCharts.isEmpty,
-                         VStack {
-                            Spacer()
-                            
-                            Text("You don't have any charts pinned.")
-                                .multilineTextAlignment(.center)
-                                .foregroundColor(.secondary)
-                                .padding()
-                            
-                            Spacer()
-                         }
-            )
+            .listStyle(.insetGrouped)
+            .environment(\.editMode, .constant(.active))
+            .overlay {
+                if pinnedChartsStore.pinnedCharts.isEmpty {
+                    ContentUnavailableView("No Pinned Charts", systemImage: "chart.xyaxis.line", description: Text("You don't have any charts pinned."))
+                }
+            }
+            .navigationTitle("Edit Charts")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) {
+                        self.dismiss()
+                    }
+                }
+            }
         }
-        .environment(\.editMode, .constant(.active))
     }
 }
 
 private struct PinnedChartSelectorSheet: View {
     @EnvironmentObject var pinnedChartsStore: PinnedChartsStore
     
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismiss
 
     let onSelection: (PinnedChart) -> Void
     
@@ -141,53 +146,39 @@ private struct PinnedChartSelectorSheet: View {
     }
     
     private func resetAndDismiss() {
-        self.presentationMode.wrappedValue.dismiss()
+        self.dismiss()
         self.filter.filter = ""
     }
     
-    private func actionButtons(exercise: Exercise) -> [ActionSheet.Button] {
-        WorkoutExerciseChartData.MeasurementType.allCases.compactMap { measurementType in
-            let pinnedChart = PinnedChart(exerciseUuid: exercise.uuid, measurementType: measurementType)
-            if self.pinnedChartsStore.pinnedCharts.contains(pinnedChart) {
-                return nil
-            } else {
-                return .default(Text(measurementType.title)) {
-                    self.onSelection(pinnedChart)
-                    self.resetAndDismiss()
-                }
-            }
-        } + [.cancel()]
+    private func unpinnedCharts(exercise: Exercise) -> [PinnedChart] {
+        WorkoutExerciseChartData.MeasurementType.allCases
+            .map { PinnedChart(exerciseUuid: exercise.uuid, measurementType: $0) }
+            .filter { !self.pinnedChartsStore.pinnedCharts.contains($0) }
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                SheetBar(title: "Pin Chart", leading: Button("Cancel") { self.resetAndDismiss() }, trailing: EmptyView())
-                TextField("Search", text: $filter.filter)
-                    .textFieldStyle(SearchTextFieldStyle(text: $filter.filter))
-                    .padding(.top)
-            }.padding()
-            
-            Divider()
-            
+        NavigationStack {
             ExerciseSingleSelectionView(exerciseGroups: filter.exerciseGroups) { exercise in
-                guard UIDevice.current.userInterfaceIdiom != .pad else { // TODO: actionSheet not supported on iPad yet (13.2)
-                    // for now just add the first measuremnt type
-                    for measurementType in WorkoutExerciseChartData.MeasurementType.allCases {
-                        let pinnedChart = PinnedChart(exerciseUuid: exercise.uuid, measurementType: measurementType)
-                        if !self.pinnedChartsStore.pinnedCharts.contains(pinnedChart) {
-                            self.onSelection(pinnedChart)
-                            self.resetAndDismiss()
-                            return
-                        }
-                    }
-                    return
-                }
                 self.selectedExercise = exercise
             }
-        }
-        .actionSheet(item: $selectedExercise) { exercise in
-            ActionSheet(title: Text(exercise.title), message: nil, buttons: actionButtons(exercise: exercise))
+            .searchable(text: $filter.filter, placement: .navigationBarDrawer(displayMode: .always))
+            .navigationTitle("Pin Chart")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) {
+                        self.resetAndDismiss()
+                    }
+                }
+            }
+            .confirmationDialog(selectedExercise?.title ?? "", isPresented: Binding(isPresenting: $selectedExercise), titleVisibility: .visible, presenting: selectedExercise) { exercise in
+                ForEach(unpinnedCharts(exercise: exercise), id: \.self) { pinnedChart in
+                    Button(pinnedChart.measurementType.title) {
+                        self.onSelection(pinnedChart)
+                        self.resetAndDismiss()
+                    }
+                }
+            }
         }
     }
 }

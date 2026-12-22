@@ -33,8 +33,8 @@ struct RestTimerView: View {
                 .stroke(Color(UIColor.systemFill), lineWidth: 8)
             Circle()
                 .trim(from: 0, to: remainingTimeInPercent)
-                .stroke(Color.accentColor, lineWidth: 8)
-                .animation(.default)
+                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                .animation(.default, value: remainingTimeInPercent)
         }
         .rotationEffect(.degrees(-90))
 //        .shadow(radius: 4)
@@ -60,31 +60,33 @@ struct RestTimerView: View {
     }
     
     private var runningTimerButtons: some View {
-        HStack {
-            CircleButton(action: {
-                guard let duration = self.restTimerStore.restTimerDuration else { return }
-                let newDuration = duration - 10
-                if newDuration > 0 {
-                    self.restTimerStore.restTimerDuration = newDuration
-                } else {
-                    self.restTimerStore.restTimerDuration = nil
+        GlassEffectContainer {
+            HStack {
+                CircleButton(action: {
+                    guard let duration = self.restTimerStore.restTimerDuration else { return }
+                    let newDuration = duration - 10
+                    if newDuration > 0 {
+                        self.restTimerStore.restTimerDuration = newDuration
+                    } else {
+                        self.restTimerStore.restTimerDuration = nil
+                    }
+                }) {
+                    Text("-10s")
                 }
-            }) {
-                Text("-10s")
-            }
 
-            CircleButton(action: {
-                guard let duration = self.restTimerStore.restTimerDuration else { return }
-                self.restTimerStore.restTimerDuration = duration + 10
-            }) {
-                Text("+10s")
-            }
+                CircleButton(action: {
+                    guard let duration = self.restTimerStore.restTimerDuration else { return }
+                    self.restTimerStore.restTimerDuration = duration + 10
+                }) {
+                    Text("+10s")
+                }
 
-            CircleButton(color: Color.red.opacity(0.9), action: {
-                self.restTimerStore.restTimerStart = nil
-                self.restTimerStore.restTimerDuration = nil
-            }) {
-                Text("Cancel").fontWeight(.semibold).foregroundColor(.white)
+                CircleButton(color: Color.red.opacity(0.9), action: {
+                    self.restTimerStore.restTimerStart = nil
+                    self.restTimerStore.restTimerDuration = nil
+                }) {
+                    Text("Cancel").fontWeight(.semibold).foregroundColor(.white)
+                }
             }
         }
     }
@@ -124,21 +126,23 @@ struct RestTimerView: View {
     
     private var defaultTimerButtons: some View {
         let restTimes = self.restTimes
-        return VStack {
-            HStack {
-                defaultTimerButton(duration: restTimes[0])
-                defaultTimerButton(duration: restTimes[1])
-            }
-            HStack {
-                defaultTimerButton(duration: restTimes[2])
-                defaultTimerButton(duration: restTimes[3])
-            }
-            HStack {
-                defaultTimerButton(duration: restTimes[4])
-                CircleButton(action: {
-                    self.showCustomTimerSelector = true
-                }) {
-                    Text("Other")
+        return GlassEffectContainer {
+            VStack {
+                HStack {
+                    defaultTimerButton(duration: restTimes[0])
+                    defaultTimerButton(duration: restTimes[1])
+                }
+                HStack {
+                    defaultTimerButton(duration: restTimes[2])
+                    defaultTimerButton(duration: restTimes[3])
+                }
+                HStack {
+                    defaultTimerButton(duration: restTimes[4])
+                    CircleButton(action: {
+                        self.showCustomTimerSelector = true
+                    }) {
+                        Text("Other")
+                    }
                 }
             }
         }
@@ -155,6 +159,8 @@ struct RestTimerView: View {
             Button("Back") {
                 self.showCustomTimerSelector = false
             }
+            .buttonStyle(.glass)
+            .padding(.bottom)
         }
     }
 
@@ -171,11 +177,13 @@ struct RestTimerView: View {
     var body: some View {
         Group {
             if restTimerStore.restTimerRemainingTime != nil {
-                runningTimerView.animation(.default)
+                runningTimerView
             } else {
-                stoppedTimerView.animation(.default)
+                stoppedTimerView
             }
         }
+        .animation(.default, value: restTimerStore.restTimerRemainingTime != nil)
+        .animation(.default, value: showCustomTimerSelector)
     }
 }
 
@@ -200,8 +208,9 @@ private struct CircleButton<Label>: View where Label: View {
         Button(action: action) {
             label
                 .frame(width: buttonSize, height: buttonSize)
-                .background(Circle().foregroundColor(color ?? Color(UIColor.systemFill)))
         }
+        .buttonStyle(.plain)
+        .glassEffect(color.map { .regular.tint($0).interactive() } ?? .regular.interactive(), in: .circle)
         .padding(4)
     }
 }

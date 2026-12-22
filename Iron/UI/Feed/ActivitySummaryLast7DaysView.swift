@@ -127,7 +127,7 @@ struct ActivitySummaryLast7DaysView_Previews: PreviewProvider {
             }
             .padding([.top, .bottom], 8)
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
         .mockEnvironment(weightUnit: .metric)
     }
 }

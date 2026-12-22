@@ -129,7 +129,7 @@ struct MyActivityBarChartView_Previews: PreviewProvider {
                 ActivityWorkoutsPerWeekView()
                     .mockEnvironment(weightUnit: .metric)
                     .frame(height: 250)
-            }.listStyleCompat_InsetGroupedListStyle()
+            }.listStyle(.insetGrouped)
         }
     }
 }

@@ -232,7 +232,7 @@ struct WorkoutSetCell_Previews: PreviewProvider {
                 WorkoutSetCell(workoutSet: workoutSet8, index: 7)
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
         .mockEnvironment(weightUnit: .metric)
     }
 }

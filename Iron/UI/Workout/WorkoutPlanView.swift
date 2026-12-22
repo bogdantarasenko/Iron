@@ -84,16 +84,18 @@ struct WorkoutPlanView: View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
-        .navigationBarTitle(Text(workoutPlan.displayTitle), displayMode: .inline)
-        .navigationBarItems(trailing: EditButton())
-        .actionSheet(item: $offsetsToDelete) { offsets in
-            ActionSheet(title: Text("This cannot be undone."), buttons: [
-                .destructive(Text("Delete Workout Routine"), action: {
-                    self.deleteAt(offsets: offsets)
-                }),
-                .cancel()
-            ])
+        .listStyle(.insetGrouped)
+        .navigationTitle(Text(workoutPlan.displayTitle))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+        }
+        .confirmationDialog("This cannot be undone.", isPresented: Binding(isPresenting: $offsetsToDelete), titleVisibility: .visible, presenting: offsetsToDelete) { offsets in
+            Button("Delete Workout Routine", role: .destructive) {
+                self.deleteAt(offsets: offsets)
+            }
         }
     }
     
@@ -125,7 +127,7 @@ struct WorkoutPlanView: View {
 #if DEBUG
 struct WorkoutPlanView_Previews: PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             WorkoutPlanView(workoutPlan: MockWorkoutData.metric.workoutPlan)
                 .mockEnvironment(weightUnit: .metric)
         }

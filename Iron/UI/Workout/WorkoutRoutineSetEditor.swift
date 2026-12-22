@@ -177,34 +177,28 @@ struct WorkoutRoutineSetEditor: View {
         .foregroundColor(validRepetitions ? .primary : .red)
     }
     
+    // NOTE: the editor itself sits on a glass panel, so its buttons use the regular bordered styles (no glass on glass)
     private var tagButton: some View {
         Button(action: {
             self.showMoreSheet = true
         }) {
-            HStack(spacing: 0) {
-                Image(systemName: "tag")
-                    .padding(6)
-            }
+            Image(systemName: "tag")
+                .padding(.vertical, 2)
         }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
     }
     
     private var doneButton: some View {
         Button(action: {
             self.onDone()
         }) {
-            HStack {
-                Spacer()
-                Text(showNext ? "Next" : "Ok")
-                    .fixedSize()
-                    .foregroundColor(.white)
-                    .padding(6)
-                Spacer()
-            }
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .foregroundColor(.accentColor)
-            )
+            Text(showNext ? "Next" : "Ok")
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 2)
         }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
     }
     
     private var moreSheet: some View {
@@ -213,16 +207,18 @@ struct WorkoutRoutineSetEditor: View {
             title += " \(index + 1)"
         }
         
-        return NavigationView {
+        return NavigationStack {
             MoreView(workoutRoutineSet: workoutRoutineSet)
-                .navigationBarTitle(Text(title), displayMode: .inline)
-                .navigationBarItems(leading:
-                    Button("Close") {
-                        self.showMoreSheet = false
+                .navigationTitle(Text(title))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) {
+                            self.showMoreSheet = false
+                        }
                     }
-            )
+                }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     private var keyboard: some View {
@@ -263,10 +259,7 @@ struct WorkoutRoutineSetEditor: View {
                         Image(systemName: self.showKeyboard == .repetitionsMin ? "arrow.right" : self.showNext ? "arrow.right" : "checkmark")
                             .padding()
                             .foregroundColor(.white)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .foregroundColor(Color.accentColor)
-                            )
+                            .background(Color.accentColor, in: Capsule())
                             .frame(width: geometry.size.width / 4, height: geometry.size.height / 4)
                     }
                 }
@@ -303,7 +296,6 @@ struct WorkoutRoutineSetEditor: View {
             }
         }
         .padding([.top, .bottom])
-        .drawingGroup() /// fixes visual bug with show/hide animation of this view
         .gesture(DragGesture()
             .onEnded({ drag in
                 let width = drag.predictedEndTranslation.width
@@ -373,7 +365,7 @@ private struct MoreView: View {
                     Image(systemName: "checkmark")
                         .foregroundColor(.secondary)
                 }
-            }.background(Color.fakeClear)
+            }.contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -394,7 +386,7 @@ private struct MoreView: View {
                 })
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
+        .listStyle(.insetGrouped)
     }
 }
 

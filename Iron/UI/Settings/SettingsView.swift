@@ -14,7 +14,7 @@ struct SettingsView : View {
     
     private var mainSection: some View {
         Section {
-            NavigationLink(destination: GeneralSettingsView(), isActive: $generalSelected) {
+            NavigationLink(destination: GeneralSettingsView()) {
                 Text("General")
             }
             
@@ -91,7 +91,7 @@ struct SettingsView : View {
     #endif
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 mainSection
                 
@@ -101,13 +101,9 @@ struct SettingsView : View {
                 developerSettings
                 #endif
             }
-            .navigationBarTitle(Text("Settings"))
+            .navigationTitle(Text("Settings"))
         }
-        .padding(.leading, UIDevice.current.userInterfaceIdiom == .pad ? 1 : 0) // hack that makes the master view show on iPad on portrait mode
     }
-    
-    // select the general tab by default on iPad
-    @State private var generalSelected = UIDevice.current.userInterfaceIdiom == .pad ? true : false
 }
 
 // hack because we can't store it in the View

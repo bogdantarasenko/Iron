@@ -11,7 +11,7 @@ import WorkoutDataKit
 import CoreData
 
 struct AddExercisesSheet: View {
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismiss
     
     let onAdd: (Set<Exercise>) -> Void
     
@@ -27,7 +27,7 @@ struct AddExercisesSheet: View {
     }
     
     private func resetAndDismiss() {
-        self.presentationMode.wrappedValue.dismiss()
+        self.dismiss()
         self.exerciseSelectorSelection.removeAll()
         self.filter.filter = ""
     }
@@ -57,28 +57,25 @@ struct AddExercisesSheet: View {
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                SheetBar(title: "Add Exercises",
-                    leading:
-                    Button("Cancel") {
-                        self.resetAndDismiss()
-                    },
-                    trailing:
-                    Button("Add") {
-                        self.onAdd(self.exerciseSelectorSelection)
-                        self.resetAndDismiss()
-                    }
-                    .environment(\.isEnabled, !self.exerciseSelectorSelection.isEmpty)
-                )
-                TextField("Search", text: $filter.filter)
-                    .textFieldStyle(SearchTextFieldStyle(text: $filter.filter))
-                    .padding(.top)
-            }.padding()
-            
-            Divider()
-            
+        NavigationStack {
             ExerciseMultiSelectionView(exerciseGroups: filter.exerciseGroups, selection: self.$exerciseSelectorSelection)
+                .searchable(text: $filter.filter, placement: .navigationBarDrawer(displayMode: .always))
+                .navigationTitle("Add Exercises")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel", role: .cancel) {
+                            self.resetAndDismiss()
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Add") {
+                            self.onAdd(self.exerciseSelectorSelection)
+                            self.resetAndDismiss()
+                        }
+                        .disabled(self.exerciseSelectorSelection.isEmpty)
+                    }
+                }
         }
     }
 }

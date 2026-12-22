@@ -73,7 +73,8 @@ struct GeneralSettingsView: View {
             restTimerSection
             oneRmSection
         }
-        .navigationBarTitle("General", displayMode: .inline)
+        .navigationTitle("General")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

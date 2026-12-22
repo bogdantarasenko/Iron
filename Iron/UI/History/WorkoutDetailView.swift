@@ -19,7 +19,6 @@ struct WorkoutDetailView : View {
 
 //    @Environment(\.editMode) var editMode
     @State private var showingExerciseSelectorSheet = false
-    @State private var showingOptionsMenu = false
     
     @State private var activityItems: [Any]?
 
@@ -153,19 +152,26 @@ struct WorkoutDetailView : View {
                 }
             }
         }
-        .listStyleCompat_InsetGroupedListStyle()
-        .navigationBarTitle(Text(workout.displayTitle(in: exerciseStore.exercises)), displayMode: .inline)
-        .navigationBarItems(trailing:
-            HStack(spacing: NAVIGATION_BAR_SPACING) {
-                Button(action: {
-                    self.showingOptionsMenu = true
-                }) {
-                    Image(systemName: "ellipsis")
-                        .padding([.leading, .top, .bottom])
+        .listStyle(.insetGrouped)
+        .navigationTitle(Text(workout.displayTitle(in: exerciseStore.exercises)))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Menu("Workout", systemImage: "ellipsis") {
+                    Button("Share", systemImage: "square.and.arrow.up") {
+                        guard let logText = self.workout.logText(in: self.exerciseStore.exercises, weightUnit: self.settingsStore.weightUnit) else { return }
+                        self.activityItems = [logText]
+                    }
+                    Button("Repeat", systemImage: "arrow.clockwise") {
+                        Self.repeatWorkout(workout: self.workout, settingsStore: self.settingsStore, sceneState: sceneState)
+                    }
+                    Button("Repeat (Blank)", systemImage: "arrow.clockwise.circle") {
+                        Self.repeatWorkoutBlank(workout: self.workout, settingsStore: self.settingsStore, sceneState: sceneState)
+                    }
                 }
                 EditButton()
             }
-        )
+        }
         .sheet(isPresented: $showingExerciseSelectorSheet) {
             AddExercisesSheet(
                 exercises: self.exerciseStore.shownExercises,
@@ -178,21 +184,6 @@ struct WorkoutDetailView : View {
                     }
                     self.managedObjectContext.saveOrCrash()
             })
-        }
-        .actionSheet(isPresented: $showingOptionsMenu) {
-            ActionSheet(title: Text("Workout"), buttons: [
-                .default(Text("Share"), action: {
-                    guard let logText = self.workout.logText(in: self.exerciseStore.exercises, weightUnit: self.settingsStore.weightUnit) else { return }
-                    self.activityItems = [logText]
-                }),
-                .default(Text("Repeat"), action: {
-                    Self.repeatWorkout(workout: self.workout, settingsStore: self.settingsStore, sceneState: sceneState)
-                }),
-                .default(Text("Repeat (Blank)"), action: {
-                    Self.repeatWorkoutBlank(workout: self.workout, settingsStore: self.settingsStore, sceneState: sceneState)
-                }),
-                .cancel()
-            ])
         }
         .overlay(ActivitySheet(activityItems: $activityItems))
     }
@@ -236,7 +227,7 @@ extension WorkoutDetailView {
 #if DEBUG
 struct WorkoutDetailView_Previews : PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             WorkoutDetailView(workout: MockWorkoutData.metricRandom.workout)
                 .mockEnvironment(weightUnit: .metric)
         }

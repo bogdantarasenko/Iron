@@ -30,7 +30,10 @@ struct ActivityCalendarView: View {
         return request
     }
     
-    init() {
+    private let onSelectWorkout: (Workout) -> Void
+    
+    init(onSelectWorkout: @escaping (Workout) -> Void = { _ in }) {
+        self.onSelectWorkout = onSelectWorkout
         self._workoutHistory = FetchRequest(fetchRequest: Self.fetchRequest(calendar: calendar))
     }
     
@@ -74,7 +77,7 @@ struct ActivityCalendarView: View {
                 HStack {
                     ForEach(workoutWeek, id: \.hashValue) { workoutDay in
                         if let workoutDay = workoutDay {
-                            ActivityCalendarCell(workoutDay: workoutDay)
+                            ActivityCalendarCell(workoutDay: workoutDay, onSelectWorkout: onSelectWorkout)
                         } else {
                             Circle().foregroundColor(.clear).hidden()
                         }
@@ -118,9 +121,8 @@ struct ActivityCalendarHeaderView: View {
 private struct ActivityCalendarCell: View {
     @Environment(\.calendar) var calendar
     
-    @State private var showingWorkout = false
-    
     let workoutDay: ActivityCalendarDay
+    let onSelectWorkout: (Workout) -> Void
     
     var hasWorkouts: Bool {
         !workoutDay.workouts.isEmpty
@@ -132,13 +134,6 @@ private struct ActivityCalendarCell: View {
     
     var day: Int {
         calendar.dateComponents([.day], from: workoutDay.date).day!
-    }
-    
-    @ViewBuilder
-    var navigationLink: some View {
-        if let workout = workoutDay.workouts.first {
-            NavigationLink(destination: WorkoutDetailView(workout: workout), isActive: $showingWorkout, label: { EmptyView() }).hidden()
-        }
     }
     
     var body: some View {
@@ -158,9 +153,9 @@ private struct ActivityCalendarCell: View {
                 }
             )
             .onTapGesture {
-                self.showingWorkout = true
+                guard let workout = workoutDay.workouts.first else { return }
+                self.onSelectWorkout(workout)
             }
-            .background(navigationLink)
     }
 }
 
@@ -212,7 +207,7 @@ struct WorkoutsLast28DaysKey: PreferenceKey {
 #if DEBUG
 struct ActivityCalendarView_Previews: PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 VStack(spacing: 16) {
                     Divider()
@@ -225,7 +220,7 @@ struct ActivityCalendarView_Previews: PreviewProvider {
                         .frame(height: 250)
                 }
             }
-            .listStyleCompat_InsetGroupedListStyle()
+            .listStyle(.insetGrouped)
         }
         .mockEnvironment(weightUnit: .metric)
         .previewLayout(.sizeThatFits)

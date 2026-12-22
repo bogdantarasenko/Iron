@@ -17,7 +17,7 @@ A modern and completely free weightlifting workout tracker for iOS, written in S
 
 ## Building
 
-**Xcode 13** or later is required.
+**Xcode 26** or later is required (the app targets iOS 26).
 
 - Select the "Iron" project in the Xcode sidebar
 - Under "Targets", select "Iron"

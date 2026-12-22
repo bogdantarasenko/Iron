@@ -54,7 +54,7 @@ struct ActivityWorkoutsPerWeekViewCell_Previews : PreviewProvider {
                 ActivityWorkoutsPerWeekCell()
                     .mockEnvironment(weightUnit: .metric)
                     .previewLayout(.sizeThatFits)
-            }.listStyleCompat_InsetGroupedListStyle()
+            }.listStyle(.insetGrouped)
         }
     }
 }

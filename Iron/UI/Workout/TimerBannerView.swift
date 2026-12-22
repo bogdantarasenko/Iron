@@ -33,62 +33,66 @@ struct TimerBannerView: View {
         return formatter
     }()
     
-    private var closeSheetButton: some View {
-        Button("Close") {
-            self.activeSheet = nil
+    private var closeSheetButton: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(role: .close) {
+                self.activeSheet = nil
+            }
         }
     }
     
     private var editTimeSheet: some View {
-        NavigationView {
+        NavigationStack {
             EditCurrentWorkoutTimeView(workout: workout)
-                .navigationBarTitle("Workout Duration", displayMode: .inline)
-                .navigationBarItems(leading: closeSheetButton)
+                .navigationTitle("Workout Duration")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { closeSheetButton }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     private var restTimerSheet: some View {
-        NavigationView {
+        NavigationStack {
             RestTimerView().environmentObject(self.restTimerStore)
-                .navigationBarTitle("Rest Timer", displayMode: .inline)
-                .navigationBarItems(leading: closeSheetButton)
+                .navigationTitle("Rest Timer")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { closeSheetButton }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     var body: some View {
-        HStack {
-            Button(action: {
-                self.activeSheet = .editTime
-            }) {
-                HStack {
-                    Image(systemName: "clock")
-                    Text(workoutTimerDurationFormatter.string(from: workout.safeDuration) ?? "")
-                        .font(Font.body.monospacedDigit())
-                }
-                .padding()
-            }
-
-            Spacer()
-
-            Button(action: {
-                self.activeSheet = .restTimer
-            }) {
-                let remainingTime = restTimerStore.restTimerRemainingTime
-                HStack {
-                    Image(systemName: "timer")
-                    if let remainingTime = remainingTime {
-                        Text(restTimerDurationFormatter.string(from: abs(remainingTime.rounded(.up))) ?? "")
+        GlassEffectContainer {
+            HStack {
+                Button(action: {
+                    self.activeSheet = .editTime
+                }) {
+                    HStack {
+                        Image(systemName: "clock")
+                        Text(workoutTimerDurationFormatter.string(from: workout.safeDuration) ?? "")
                             .font(Font.body.monospacedDigit())
                     }
                 }
-                .foregroundColor(remainingTime ?? 0 < 0 ? .red : nil)
-                .padding()
+                .buttonStyle(.glass)
+
+                Spacer()
+
+                Button(action: {
+                    self.activeSheet = .restTimer
+                }) {
+                    let remainingTime = restTimerStore.restTimerRemainingTime
+                    HStack {
+                        Image(systemName: "timer")
+                        if let remainingTime = remainingTime {
+                            Text(restTimerDurationFormatter.string(from: abs(remainingTime.rounded(.up))) ?? "")
+                                .font(Font.body.monospacedDigit())
+                        }
+                    }
+                    .foregroundColor(remainingTime ?? 0 < 0 ? .red : nil)
+                }
+                .buttonStyle(.glass)
             }
         }
-        .background(Color(.systemFill).opacity(0.5))
-//        .background(VisualEffectView(effect: UIBlurEffect(style: .systemMaterial)))
+        .padding(.horizontal)
+        .padding(.vertical, 8)
         .sheet(item: $activeSheet) { sheet in
             if sheet == .editTime {
                 self.editTimeSheet

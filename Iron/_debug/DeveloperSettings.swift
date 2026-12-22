@@ -24,7 +24,8 @@ struct DeveloperSettings: View {
                 self.shareFile(url: WorkoutDataStorage.groupStoreURL)
             }
         }
-        .navigationBarTitle("Developer", displayMode: .inline)
+        .navigationTitle("Developer")
+        .navigationBarTitleDisplayMode(.inline)
         .overlay(ActivitySheet(activityItems: $activityItems))
     }
     
