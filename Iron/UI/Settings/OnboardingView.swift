@@ -616,6 +616,8 @@ struct OnboardingView: View {
             for (routine, weekday) in zip(plan.workoutRoutines?.array as? [WorkoutRoutine] ?? [], [2, 4, 6]) { routine.weekdayValues = [weekday] }
             createdPlan = plan
             managedObjectContext.saveOrCrash()
+            // the home screen shows the days of this plan
+            UserDefaults.standard.set(plan.uuid?.uuidString ?? "", forKey: ProgramSettings.activePlanKey)
             step = .plan
         case .plan:
             onFinish()
@@ -634,7 +636,10 @@ struct OnboardingView: View {
         profile.place = place
         let kg = WeightUnit.convert(weight: Double(weight), from: weightUnit, to: .metric)
         profile.targetWeight = WeightUnit.convert(weight: Double(targetWeight), from: weightUnit, to: .metric)
-        profile.weights.append(.init(date: Date(), weight: kg))
+        // going through the onboarding again must not repeat the same entry
+        if abs((profile.weights.sorted { $0.date > $1.date }.first?.weight ?? 0) - kg) > 0.05 {
+            profile.weights.append(.init(date: Date(), weight: kg))
+        }
         ProfileStore.shared.profile = profile
     }
 

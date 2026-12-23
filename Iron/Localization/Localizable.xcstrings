@@ -21,6 +21,28 @@
         }
       }
     },
+    "%@ of %@ reps": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ по %@ повторений"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ of %@ sec": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ по %@ сек"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%lld Exercises": {
       "localizations": {
         "ru": {
@@ -226,6 +248,17 @@
       },
       "extractionState": "manual"
     },
+    "A new program is built from your answers. The current one stays in the workout plans.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая программа будет составлена по вашим ответам. Текущая останется в планах тренировок."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "A routine is a template for a workout, for example “Push Day”. A workout plan groups your routines. To start a workout from a routine, tap the routine in the Workout tab.": {
       "localizations": {
         "ru": {
@@ -235,6 +268,17 @@
           }
         }
       }
+    },
+    "A workout is in progress": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идёт тренировка"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "A workout plan groups routines, which are templates for your workouts. Tap a routine to start a workout from it.": {
       "localizations": {
@@ -998,6 +1042,17 @@
       },
       "extractionState": "manual"
     },
+    "Charts and records": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Графики и рекорды"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Check it and fix it if necessary.": {
       "localizations": {
         "ru": {
@@ -1084,6 +1139,17 @@
       },
       "extractionState": "manual"
     },
+    "Continue Workout · %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить тренировку · %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Copy": {
       "localizations": {
         "ru": {
@@ -1125,6 +1191,28 @@
           }
         }
       }
+    },
+    "Create a New Program": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать новую программу"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Create a Program": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать программу"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Create a plan or start an empty workout.": {
       "localizations": {
@@ -1196,6 +1284,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дата рождения"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Day %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "День %lld"
           }
         }
       },
@@ -1319,6 +1418,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сначала выполните несколько подходов упражнения — после этого вес можно будет рассчитать."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Don't like this program?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не нравится программа?"
           }
         }
       },
@@ -1448,6 +1558,17 @@
           }
         }
       }
+    },
+    "Empty Workout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пустая тренировка"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "End": {
       "localizations": {
@@ -2332,6 +2453,17 @@
       },
       "extractionState": "manual"
     },
+    "More": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Muscle Map by Melih Colpan (MIT)": {
       "localizations": {
         "ru": {
@@ -2808,6 +2940,17 @@
       },
       "extractionState": "manual"
     },
+    "Progress": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогресс"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Progressive overload tips": {
       "localizations": {
         "ru": {
@@ -3250,6 +3393,17 @@
         }
       }
     },
+    "Set as Today's Workout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделать сегодняшней"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Sets": {
       "localizations": {
         "ru": {
@@ -3524,6 +3678,17 @@
       },
       "extractionState": "manual"
     },
+    "Swap Exercise": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить упражнение"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Tag": {
       "localizations": {
         "ru": {
@@ -3640,6 +3805,17 @@
           }
         }
       }
+    },
+    "The weights are filled in from your last workouts — get lifting!": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Веса подставляются из прошлых тренировок — вперёд!"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "The workout is suggested every %lld days.": {
       "localizations": {
@@ -3796,6 +3972,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Для персонализации"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Today": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
           }
         }
       },
@@ -4022,6 +4209,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Версия"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "View Exercise": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об упражнении"
           }
         }
       },
@@ -4305,6 +4503,17 @@
           }
         }
       }
+    },
+    "Workout History": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История тренировок"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Workout Plan": {
       "localizations": {

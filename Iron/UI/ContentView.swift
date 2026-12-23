@@ -37,12 +37,12 @@ struct ContentView : View {
     
     private var tabView: some View {
         TabView(selection: $sceneState.selectedTab) {
-            Tab("Workouts", systemImage: "dumbbell.fill", value: SceneState.Tab.feed) {
-                HomeView()
+            Tab("Progress", systemImage: "chart.bar.fill", value: SceneState.Tab.history) {
+                ProgressTabView()
             }
             
-            Tab("Profile", systemImage: "person.fill", value: SceneState.Tab.settings) {
-                ProfileView()
+            Tab("Workout", systemImage: "dumbbell.fill", value: SceneState.Tab.feed) {
+                HomeView()
             }
         }
         .productionEnvironment()
