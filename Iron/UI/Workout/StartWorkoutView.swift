@@ -38,7 +38,7 @@ struct StartWorkoutView: View {
         NavigationStack {
             List {
                 Button {
-                    Workout.create(context: self.managedObjectContext).startOrCrash()
+                    Workout.create(context: self.managedObjectContext).startUnlessInProgress()
                 } label: {
                     HStack {
                         Spacer()
@@ -56,7 +56,7 @@ struct StartWorkoutView: View {
                     Section(header: Text("Planned for Today")) {
                         ForEach(todaysRoutines) { workoutRoutine in
                             Button {
-                                workoutRoutine.createWorkout(context: self.managedObjectContext).startOrCrash()
+                                workoutRoutine.createWorkout(context: self.managedObjectContext).startUnlessInProgress()
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading) {
@@ -174,7 +174,7 @@ private struct WorkoutPlanRoutines: View {
     var body: some View {
         ForEach(workoutRoutines) { workoutRoutine in
             Button(action: {
-                workoutRoutine.createWorkout(context: self.managedObjectContext).startOrCrash()
+                workoutRoutine.createWorkout(context: self.managedObjectContext).startUnlessInProgress()
             }) {
                 VStack(alignment: .leading) {
                     Text(workoutRoutine.displayTitle).italic()

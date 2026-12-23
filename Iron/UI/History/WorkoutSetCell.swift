@@ -63,96 +63,93 @@ struct WorkoutSetCell: View {
         return "\(workoutSet.repetitionsValue) " + "reps".localized
     }
     
+    /// draws its own padding and the highlight of the current set, for rows inside a card
+    var embedded = false
+    
     private func chip(_ text: String) -> some View {
-        Text(text)
-            .font(Font.subheadline.monospacedDigit())
-            .foregroundColor(isPlaceholder ? Color(.tertiaryLabel) : colorMode == .disabled ? .secondary : .primary)
-            .lineLimit(1)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Color(.tertiarySystemFill), in: Capsule())
+        DSChip(text: text, foreground: isPlaceholder ? DS.faint : colorMode == .disabled ? DS.sub : DS.ink)
     }
     
     private var indexCircle: some View {
-        Group {
-            if let tag = workoutSet.tagValue {
-                Text(tag.title.capitalized.localized.prefix(1).uppercased())
-                    .fontWeight(.semibold)
-                    .foregroundColor(tag.color)
-            } else {
-                Text("\(index)")
-                    .foregroundColor(.secondary)
+        DSDot {
+            Group {
+                if let tag = workoutSet.tagValue {
+                    Text(tag.title.capitalized.localized.prefix(1).uppercased())
+                        .fontWeight(.semibold)
+                        .foregroundColor(tag.color)
+                } else {
+                    Text("\(index)")
+                        .foregroundColor(DS.ink)
+                }
             }
+            .font(Font.subheadline.monospacedDigit())
         }
-        .font(Font.subheadline.monospacedDigit())
-        .frame(width: 32, height: 32)
-        .background(Color(.tertiarySystemFill), in: Circle())
     }
     
     @ViewBuilder
     private var stateCircle: some View {
         if showCompleted {
             let isDone = workoutSet.isCompleted
-            Image(systemName: "checkmark")
-                .font(Font.footnote.weight(.semibold))
-                .foregroundColor(isDone || showUpNextIndicator ? .black : Color(.tertiaryLabel))
-                .frame(width: 32, height: 32)
-                .background(isDone ? Color.accentColor : showUpNextIndicator ? Color.accentColor.opacity(0.45) : Color(.tertiarySystemFill), in: Circle())
+            DSDot(background: isDone || showUpNextIndicator ? DS.accent : DS.chip) {
+                Image(systemName: "checkmark")
+                    .font(Font.footnote.weight(.semibold))
+                    .foregroundColor(isDone || showUpNextIndicator ? DS.onAccent : DS.faint)
+            }
+            .opacity(showUpNextIndicator && !isDone ? 0.6 : 1)
+        } else if workoutSet.isPersonalRecord ?? false {
+            DSDot { Image(systemName: "trophy.fill").font(.footnote).foregroundColor(.yellow) }
+        } else {
+            Color.clear.frame(width: 32, height: 32)
+        }
+    }
+    
+    private var row: some View {
+        HStack(spacing: 0) {
+            indexCircle
+            Spacer(minLength: 4)
+            HStack(spacing: 0) {
+                if isPlaceholder {
+                    chip(targetString ?? "Set".localized)
+                } else {
+                    if !isTimeBased || workoutSet.weightValue > 0 {
+                        chip(weightString)
+                        Spacer(minLength: 4)
+                        Text("×").font(.title3).foregroundColor(DS.faint)
+                        Spacer(minLength: 4)
+                    }
+                    chip(amountString)
+                }
+            }
+            .padding(3)
+            .overlay(Capsule().stroke(DS.accent, lineWidth: 1.5).opacity(colorMode == .selected ? 1 : 0))
+            .frame(maxWidth: 210)
+            Spacer(minLength: 4)
+            if let rpe = workoutSet.rpeValue {
+                Text("RPE " + (Self.rpeFormatter.string(from: NSNumber(value: rpe)) ?? String(format: "%.1f", rpe)))
+                    .modifier(TagStyle())
+                    .padding(.trailing, 6)
+            }
+            stateCircle
         }
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                indexCircle
-                
-                HStack(spacing: 8) {
-                    if isPlaceholder {
-                        chip(targetString ?? "Set".localized)
-                    } else {
-                        if !isTimeBased || workoutSet.weightValue > 0 {
-                            chip(weightString)
-                            Text("×").foregroundColor(Color(.tertiaryLabel))
-                        }
-                        chip(amountString)
-                    }
-                }
-                .padding(3)
-                .overlay(
-                    Capsule()
-                        .stroke(Color.accentColor, lineWidth: 1.5)
-                        .opacity(colorMode == .selected ? 1 : 0)
-                )
-                
-                if !isPlaceholder, let interval = targetString {
-                    Text("/ \(interval)")
-                        .font(.footnote)
-                        .foregroundColor(Color(.tertiaryLabel))
-                        .lineLimit(1)
-                }
-                
-                Spacer(minLength: 0)
-                
-                if let rpe = workoutSet.rpeValue {
-                    Text("RPE " + (Self.rpeFormatter.string(from: NSNumber(value: rpe)) ?? String(format: "%.1f", rpe)))
-                        .modifier(TagStyle())
-                }
-                
-                if workoutSet.isPersonalRecord ?? false {
-                    Image(systemName: "trophy.fill")
-                        .font(.footnote)
-                        .foregroundColor(colorMode == .disabled ? .secondary : .yellow)
-                }
-                
-                stateCircle
-            }
-            
+        VStack(alignment: .leading, spacing: 4) {
+            row
             workoutSet.comment.map {
                 Text($0.enquoted)
                     .lineLimit(1)
                     .font(Font.caption.italic())
-                    .foregroundColor(.secondary)
+                    .foregroundColor(DS.sub)
                     .padding(.leading, 40)
+            }
+        }
+        .padding(.horizontal, embedded ? 16 : 0)
+        .padding(.vertical, embedded ? 5 : 0)
+        .background(alignment: .leading) {
+            if embedded && showUpNextIndicator {
+                DS.accentTint
+                DS.accent.frame(width: 3)
             }
         }
     }

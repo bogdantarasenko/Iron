@@ -204,7 +204,7 @@ extension WorkoutDetailView {
         
         newWorkout.startOrCrash()
         
-        sceneState.selectedTab = .workout
+        NotificationCenter.default.post(name: Workout.showCurrentWorkoutNotification, object: nil)
     }
     
     static func repeatWorkoutBlank(workout: Workout, settingsStore: SettingsStore, sceneState: SceneState) {
@@ -220,7 +220,7 @@ extension WorkoutDetailView {
         
         newWorkout.startOrCrash()
         
-        sceneState.selectedTab = .workout
+        NotificationCenter.default.post(name: Workout.showCurrentWorkoutNotification, object: nil)
     }
 }
 

@@ -131,65 +131,44 @@ struct ProfileView: View {
     
     private var weightUnit: WeightUnit { settingsStore.weightUnit }
     
-    private func prominent(_ title: String, action: @escaping () -> Void) -> some View {
-        Section {
-            prominentButton(title, action: action)
-        }
-    }
-    
-    private func prominentButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title.localized)
-                .font(.headline)
-                .foregroundStyle(.black) // the accent color is white
-                .frame(maxWidth: .infinity)
-                .padding(6)
-        }
-        .buttonStyle(.glassProminent)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-    }
-    
-    private func emptyRow(_ text: String) -> some View {
+    private func emptyCard(_ text: String) -> some View {
         Text(text.localized)
-            .foregroundColor(.secondary)
+            .font(.callout)
+            .foregroundColor(DS.sub)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
+            .dsCard(padding: EdgeInsets(top: 14, leading: 20, bottom: 14, trailing: 20))
     }
     
     @ViewBuilder
     private var weightPage: some View {
-        prominent("Add Weight") { self.showWeightEditor = true }
+        DSPrimaryButton(title: "Add Weight".localized) { self.showWeightEditor = true }
         let weights = store.profile.weights.sorted { $0.date > $1.date }
         if weights.isEmpty {
-            Section { emptyRow("Add your first weight to track your progress.") }
+            emptyCard("Add your first weight to track your progress.")
         } else {
             if weights.count > 1 {
-                Section {
-                    Chart(weights) { entry in
-                        LineMark(x: .value("Date", entry.date), y: .value("Weight", WeightUnit.convert(weight: entry.weight, from: .metric, to: weightUnit)))
-                            .interpolationMethod(.monotone)
-                        PointMark(x: .value("Date", entry.date), y: .value("Weight", WeightUnit.convert(weight: entry.weight, from: .metric, to: weightUnit)))
-                    }
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .foregroundStyle(Color.accentColor)
-                    .frame(height: 160)
-                    .padding(.vertical, 8)
+                Chart(weights) { entry in
+                    LineMark(x: .value("Date", entry.date), y: .value("Weight", WeightUnit.convert(weight: entry.weight, from: .metric, to: weightUnit)))
+                        .interpolationMethod(.monotone)
+                    PointMark(x: .value("Date", entry.date), y: .value("Weight", WeightUnit.convert(weight: entry.weight, from: .metric, to: weightUnit)))
                 }
+                .chartYScale(domain: .automatic(includesZero: false))
+                .foregroundStyle(DS.accent)
+                .frame(height: 160)
+                .dsCard()
             }
-            Section {
+            DSSection {
                 ForEach(weights) { entry in
-                    HStack {
-                        Text(entry.date.formatted(date: .abbreviated, time: .omitted))
-                        Spacer()
-                        Text(WeightUnit.format(weight: entry.weight, from: .metric, to: weightUnit))
-                            .foregroundColor(.secondary)
+                    DSRow(title: entry.date.formatted(date: .abbreviated, time: .omitted), titleFont: .callout) {
+                        Text(WeightUnit.format(weight: entry.weight, from: .metric, to: weightUnit)).font(.callout).foregroundColor(DS.sub)
                     }
-                }
-                .onDelete { offsets in
-                    let ids = offsets.map { weights[$0].id }
-                    self.store.profile.weights.removeAll { ids.contains($0.id) }
+                    .contextMenu {
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            self.store.profile.weights.removeAll { $0.id == entry.id }
+                        }
+                    }
                 }
             }
         }
@@ -197,22 +176,21 @@ struct ProfileView: View {
     
     @ViewBuilder
     private var measurementsPage: some View {
-        prominent("Add Measurements") { self.showMeasurementEditor = true }
+        DSPrimaryButton(title: "Add Measurements".localized) { self.showMeasurementEditor = true }
         let measurements = store.profile.measurements.sorted { $0.date > $1.date }
         if measurements.isEmpty {
-            Section { emptyRow("Add your first measurement to track your progress.") }
+            emptyCard("Add your first measurement to track your progress.")
         } else {
             ForEach(measurements) { measurement in
-                Section(header: Text(measurement.date.formatted(date: .abbreviated, time: .omitted))) {
+                DSSection(title: measurement.date.formatted(date: .abbreviated, time: .omitted)) {
                     ForEach(Profile.Measurement.Part.allCases.filter { measurement.values[$0] != nil }, id: \.self) { part in
-                        HStack {
-                            Text(part.title.localized)
-                            Spacer()
-                            Text(Measurement(value: measurement.values[part] ?? 0, unit: UnitLength.centimeters).formatted(.measurement(width: .abbreviated, usage: .asProvided)))
-                                .foregroundColor(.secondary)
+                        DSRow(title: part.title.localized, titleFont: .callout) {
+                            Text(Measurement(value: measurement.values[part] ?? 0, unit: UnitLength.centimeters).formatted(.measurement(width: .abbreviated, usage: .asProvided))).font(.callout).foregroundColor(DS.sub)
                         }
                     }
-                    Button("Delete", role: .destructive) {
+                }
+                .contextMenu {
+                    Button("Delete", systemImage: "trash", role: .destructive) {
                         self.store.profile.measurements.removeAll { $0.id == measurement.id }
                     }
                 }
@@ -220,99 +198,100 @@ struct ProfileView: View {
         }
     }
     
+    private var photoPicker: some View {
+        PhotosPicker(selection: $photoItem, matching: .images) {
+            Text("Add Progress Photo")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundColor(DS.onAccent)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background(DS.accent, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+    
     @ViewBuilder
     private var photosPage: some View {
         if store.profile.photos.isEmpty {
-            Section {
-                VStack(spacing: 10) {
-                    Image(systemName: "photo.fill")
-                        .font(.title2)
-                        .foregroundColor(.secondary)
-                        .frame(width: 48, height: 48)
-                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    Text("No Progress Photos Yet")
-                        .font(.title3.weight(.semibold))
-                    Text("Add front and side photos to compare the changes over time. The photos are only stored on this device.")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+            VStack(spacing: 10) {
+                Image(systemName: "photo.fill")
+                    .font(.title2)
+                    .foregroundColor(DS.sub)
+                    .frame(width: 48, height: 48)
+                    .background(DS.chip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text("No Progress Photos Yet")
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(DS.ink)
+                    .padding(.top, 2)
+                Text("Add front and side photos to compare the changes over time. The photos are only stored on this device.")
+                    .font(.footnote)
+                    .foregroundColor(DS.sub)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                photoPicker.padding(.top, 6)
             }
+            .frame(maxWidth: .infinity)
+            .dsCard(padding: EdgeInsets(top: 24, leading: 18, bottom: 18, trailing: 18), radius: 28)
         } else {
-            Section {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
-                    ForEach(store.profile.photos) { photo in
-                        VStack(spacing: 4) {
-                            Color(.tertiarySystemFill)
-                                .aspectRatio(3 / 4, contentMode: .fit)
-                                .overlay {
-                                    if let image = UIImage(contentsOfFile: store.photoURL(for: photo).path) {
-                                        Image(uiImage: image).resizable().scaledToFill()
-                                    }
+            photoPicker
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+                ForEach(store.profile.photos) { photo in
+                    VStack(spacing: 4) {
+                        DS.chip
+                            .aspectRatio(3 / 4, contentMode: .fit)
+                            .overlay {
+                                if let image = UIImage(contentsOfFile: store.photoURL(for: photo).path) {
+                                    Image(uiImage: image).resizable().scaledToFill()
                                 }
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .contextMenu {
-                                    Button("Delete", systemImage: "trash", role: .destructive) {
-                                        self.store.delete(photo: photo)
-                                    }
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .contextMenu {
+                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                    self.store.delete(photo: photo)
                                 }
-                            Text(photo.date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                        }
+                            }
+                        Text(photo.date.formatted(date: .abbreviated, time: .omitted))
+                            .font(.caption2)
+                            .foregroundColor(DS.sub)
                     }
                 }
-                .padding(.vertical, 4)
             }
+            .dsCard()
         }
-        PhotosPicker(selection: $photoItem, matching: .images) {
-            Text("Add Progress Photo")
-                .font(.headline)
-                .foregroundStyle(.black) // the accent color is white
-                .frame(maxWidth: .infinity)
-                .padding(6)
-        }
-        .buttonStyle(.glassProminent)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
     }
+    
+    @State private var showPersonalData = false
     
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Picker("Section", selection: $page) {
-                        Text("Weight").tag(Page.weight)
-                        Text("Measurements").tag(Page.measurements)
-                        Text("Photos").tag(Page.photos)
+            ScrollView {
+                VStack(spacing: 16) {
+                    HStack(spacing: 5) {
+                        Text("Profile").font(.largeTitle.bold()).foregroundColor(DS.ink)
+                        Spacer()
+                        DSCircleButton(systemImage: "pencil") { self.showPersonalData = true }
+                        DSCircleButton(systemImage: "gearshape") { self.showSettings = true }
                     }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
+                    
+                    DSSegmented(items: [(Page.weight, "Weight".localized), (Page.measurements, "Measurements".localized), (Page.photos, "Photos".localized)], selection: $page)
+                    
+                    switch page {
+                    case .weight: weightPage
+                    case .measurements: measurementsPage
+                    case .photos: photosPage
+                    }
                 }
-                
-                switch page {
-                case .weight: weightPage
-                case .measurements: measurementsPage
-                case .photos: photosPage
-                }
+                .padding(.horizontal, DS.screenPadding)
+                .padding(.bottom, 40)
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle("Profile")
-            .toolbarTitleDisplayMode(.inlineLarge)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink(destination: PersonalDataView()) {
-                        Label("Personal Data", systemImage: "pencil")
-                    }
-                    Button("Settings", systemImage: "gearshape") {
-                        self.showSettings = true
-                    }
-                }
+            .dsStatusBarCover()
+            .dsScreen()
+            .navigationDestination(isPresented: $showPersonalData) {
+                PersonalDataView()
             }
-            .sheet(isPresented: $showSettings) {
+            .fullScreenCover(isPresented: $showSettings) {
                 SettingsView()
                     .environmentObject(settingsStore)
             }
@@ -444,54 +423,94 @@ struct PersonalDataView: View {
         )
     }
     
-    var body: some View {
-        Form {
-            Section(header: Text("About You")) {
-                HStack {
-                    Text("Name").foregroundColor(.secondary)
-                    TextField("Not Set", text: $store.profile.name)
-                        .multilineTextAlignment(.trailing)
-                }
-                DatePicker(selection: birthDate, in: ...Date(), displayedComponents: .date) {
-                    Text("Date of Birth").foregroundColor(.secondary)
-                }
-                Picker(selection: $store.profile.sex) {
-                    Text("Not Set").tag(Profile.Sex?.none)
-                    ForEach(Profile.Sex.allCases, id: \.self) { Text($0.title.localized).tag(Profile.Sex?.some($0)) }
-                } label: {
-                    Text("Sex").foregroundColor(.secondary)
-                }
-            }
-            Section(header: Text("Body and Goals")) {
-                HStack {
-                    Text("Height").foregroundColor(.secondary)
-                    TextField("Not Set", value: $store.profile.height, format: .number)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                    Text(MeasurementFormatter().string(from: UnitLength.centimeters)).foregroundColor(.secondary)
-                }
-                Picker(selection: $store.profile.goal) {
-                    Text("Not Set").tag(Profile.Goal?.none)
-                    ForEach(Profile.Goal.allCases, id: \.self) { Text($0.title.localized).tag(Profile.Goal?.some($0)) }
-                } label: {
-                    Text("Goal").foregroundColor(.secondary)
-                }
-                HStack {
-                    Text("Target Weight").foregroundColor(.secondary)
-                    TextField("Not Set", value: targetWeight, format: .number)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                    Text(MeasurementFormatter().string(from: settingsStore.weightUnit.unit)).foregroundColor(.secondary)
-                }
-                HStack {
-                    Text("Health Limitations").foregroundColor(.secondary)
-                    TextField("None", text: $store.profile.limitations)
-                        .multilineTextAlignment(.trailing)
-                }
-            }
+    @Environment(\.dismiss) private var dismiss
+    @State private var showBirthDate = false
+    
+    private func label(_ text: String) -> Text {
+        Text(text.localized).font(.subheadline).foregroundColor(DS.sub)
+    }
+    
+    private func field<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 8) {
+            label(title)
+            Spacer(minLength: 8)
+            content()
+            DSChevron()
         }
-        .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("Personal Data")
-        .navigationBarTitleDisplayMode(.inline)
+        .font(.callout)
+        .foregroundColor(DS.ink)
+        .padding(.horizontal, 16)
+        .frame(height: 58)
+    }
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            DSNavBar(title: "Personal Data".localized) {
+                DSCircleButton(systemImage: "chevron.left") { self.dismiss() }
+            } trailing: { EmptyView() }
+            
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    DSSection(title: "About You".localized) {
+                        field("Name") {
+                            TextField("Not Set".localized, text: $store.profile.name).multilineTextAlignment(.trailing)
+                        }
+                        Button { self.showBirthDate = true } label: {
+                            field("Date of Birth") {
+                                Text(store.profile.birthDate?.formatted(date: .long, time: .omitted) ?? "Not Set".localized)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        Menu {
+                            ForEach(Profile.Sex.allCases, id: \.self) { sex in
+                                Button(sex.title.localized) { self.store.profile.sex = sex }
+                            }
+                        } label: {
+                            field("Sex") { Text(store.profile.sex?.title.localized ?? "Not Set".localized) }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    DSSection(title: "Body and Goals".localized) {
+                        field("Height") {
+                            TextField("Not Set".localized, value: $store.profile.height, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            Text(MeasurementFormatter().string(from: UnitLength.centimeters))
+                        }
+                        Menu {
+                            ForEach(Profile.Goal.allCases, id: \.self) { goal in
+                                Button(goal.title.localized) { self.store.profile.goal = goal }
+                            }
+                        } label: {
+                            field("Goal") { Text(store.profile.goal?.title.localized ?? "Not Set".localized) }
+                        }
+                        .buttonStyle(.plain)
+                        field("Target Weight") {
+                            TextField("Not Set".localized, value: targetWeight, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            Text(MeasurementFormatter().string(from: settingsStore.weightUnit.unit))
+                        }
+                        field("Health Limitations") {
+                            TextField("None".localized, text: $store.profile.limitations).multilineTextAlignment(.trailing)
+                        }
+                    }
+                }
+                .padding(.horizontal, DS.screenPadding)
+                .padding(.top, 26)
+                .padding(.bottom, 90)
+            }
+            .scrollDismissesKeyboard(.immediately)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            DSPrimaryButton(title: "Save Changes".localized) { self.dismiss() }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
+        }
+        .dsScreen()
+        .toolbar(.hidden, for: .tabBar)
+        .sheet(isPresented: $showBirthDate) {
+            DatePicker("Date of Birth", selection: birthDate, in: ...Date(), displayedComponents: .date)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .presentationDetents([.height(260)])
+                .presentationBackground(DS.card)
+        }
     }
 }

@@ -173,7 +173,8 @@ struct WorkoutExerciseDetailView : View {
     
     private var currentWorkoutSets: some View {
         ForEach(indexedWorkoutSets(for: workoutExercise), id: \.1.id) { (index, workoutSet) in
-            WorkoutSetCell(workoutSet: workoutSet, index: index, colorMode: self.selectedWorkoutSet == workoutSet ? .selected : self.shouldHighlightRow(for: workoutSet) ? .activated : .deactivated, isPlaceholder: !workoutSet.isCompleted && workoutSet != self.firstUncompletedSet, showCompleted: self.isCurrentWorkout, showUpNextIndicator: self.firstUncompletedSet == workoutSet)
+            WorkoutSetCell(workoutSet: workoutSet, index: index, colorMode: self.selectedWorkoutSet == workoutSet ? .selected : self.shouldHighlightRow(for: workoutSet) ? .activated : .deactivated, isPlaceholder: !workoutSet.isCompleted && workoutSet != self.firstUncompletedSet, showCompleted: self.isCurrentWorkout, showUpNextIndicator: self.isCurrentWorkout && self.firstUncompletedSet == workoutSet, embedded: true)
+                .cardRow()
 //                .listRowBackground(self.selectedWorkoutSet == workoutSet && self.editMode?.wrappedValue != .active ? Color(UIColor.systemGray4) : nil)
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -245,16 +246,25 @@ struct WorkoutExerciseDetailView : View {
     
     private var historyWorkoutSets: some View {
         ForEach(workoutExerciseHistory) { workoutExercise in
-            Section(header: WorkoutExerciseSectionHeader(workoutExercise: workoutExercise)) {
+            Group {
+                WorkoutExerciseSectionHeader(workoutExercise: workoutExercise)
+                    .font(.subheadline)
+                    .foregroundColor(DS.sub)
+                    .dsListRow(top: 16, bottom: 8)
+                DSCardCap(top: true)
                 workoutExercise.comment.map {
                     Text($0.enquoted)
                         .lineLimit(1)
-                        .font(Font.body.italic())
-                        .foregroundColor(.secondary)
+                        .font(Font.subheadline.italic())
+                        .foregroundColor(DS.sub)
+                        .padding(.horizontal, 16)
+                        .cardRow()
                 }
                 ForEach(self.indexedWorkoutSets(for: workoutExercise), id: \.1.id) { (index, workoutSet) in
-                    WorkoutSetCell(workoutSet: workoutSet, index: index, colorMode: .disabled)
+                    WorkoutSetCell(workoutSet: workoutSet, index: index, colorMode: .disabled, embedded: true)
+                        .cardRow()
                 }
+                DSCardCap(top: false)
             }
         }
     }
@@ -315,52 +325,77 @@ struct WorkoutExerciseDetailView : View {
     private func action(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: systemImage)
-                Text(title.localized)
-                    .font(.subheadline)
-                    .foregroundColor(.primary)
-                    .lineLimit(1)
+                Image(systemName: systemImage).font(.system(size: 17, weight: .medium))
+                Text(title.localized).font(.subheadline).lineLimit(1)
             }
+            .foregroundColor(DS.ink)
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.plain)
+    }
+    
+    private var exerciseIndexTitle: String {
+        guard isCurrentWorkout, let exercises = workoutExercise.workout?.workoutExercises, exercises.index(of: workoutExercise) != NSNotFound else { return exercise?.title ?? "" }
+        return String(format: "Exercise %lld / %lld".localized, exercises.index(of: workoutExercise) + 1, exercises.count)
     }
     
     /// the animation of the exercise and the quick actions
     @ViewBuilder
     private var header: some View {
-        if isCurrentWorkout, let exercise = exercise {
-            if let url = ExerciseMedia.animationURL(for: exercise) {
-                Section {
-                    ExerciseAnimationView(url: url) { Color.white }
-                        .frame(width: 160, height: 160)
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
+        if let exercise = exercise {
+            if isCurrentWorkout, let url = ExerciseMedia.animationURL(for: exercise) {
+                ExerciseAnimationView(url: url) { Color.white }
+                    .frame(width: 160, height: 160)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .frame(maxWidth: .infinity)
+                    .dsListRow(top: 4, bottom: 10)
+            }
+            VStack(spacing: 12) {
+                HStack {
+                    Text(exercise.title).font(.title3.weight(.semibold)).foregroundColor(DS.ink).lineLimit(1)
+                    Spacer()
+                    Button { self.showExerciseInfo = true } label: {
+                        DSChip(text: "Details".localized, font: .footnote, background: DS.accentTint)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if isCurrentWorkout {
+                    HStack(spacing: 0) {
+                        action("Timer", systemImage: "timer") {
+                            self.restTimerStore.restTimerDuration = self.restTimerDuration
+                            self.restTimerStore.restTimerStart = Date()
+                        }
+                        DS.line.frame(width: 0.5, height: 32)
+                        if exercise.type == .barbell {
+                            action("Plates", systemImage: "scalemass") { self.showPlateCalculator = true }
+                            DS.line.frame(width: 0.5, height: 32)
+                        }
+                        action("Replace", systemImage: "arrow.triangle.2.circlepath") { self.showReplaceSheet = true }
+                    }
                 }
             }
-            Section {
-                HStack(spacing: 0) {
-                    action("Timer", systemImage: "timer") {
-                        self.restTimerStore.restTimerDuration = self.restTimerDuration
-                        self.restTimerStore.restTimerStart = Date()
+            .dsCard(padding: EdgeInsets(top: 14, leading: 16, bottom: 12, trailing: 16))
+            .dsListRow()
+            
+            if isCurrentWorkout {
+                Button { self.showWorkingWeight = true } label: {
+                    HStack(spacing: 12) {
+                        Text("±").font(.system(size: 18, weight: .medium))
+                        Text("How to calculate working weight?").font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundColor(DS.sub)
                     }
-                    Divider().frame(height: 32)
-                    action("Technique", systemImage: "info.circle") {
-                        self.showExerciseInfo = true
-                    }
-                    if exercise.type == .barbell {
-                        Divider().frame(height: 32)
-                        action("Plates", systemImage: "scalemass") {
-                            self.showPlateCalculator = true
-                        }
-                    }
+                    .foregroundColor(DS.ink)
+                    .dsCard(padding: EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16), radius: 22)
                 }
-                .padding(.vertical, 4)
+                .buttonStyle(.plain)
+                .dsListRow()
             }
         }
     }
+    
+    @State private var showReplaceSheet = false
+    @State private var showWorkingWeight = false
     
     @State private var showPlateCalculator = false
     
@@ -387,11 +422,11 @@ struct WorkoutExerciseDetailView : View {
                         self.restTimerStore.restTimerStart = nil
                         self.restTimerStore.restTimerDuration = nil
                     } label: {
-                        Image(systemName: "stop.fill")
+                        Image(systemName: "pause.fill")
                             .font(.footnote)
-                            .foregroundColor(.black)
+                            .foregroundColor(DS.onAccent)
                             .frame(width: 36, height: 36)
-                            .background(Color.accentColor, in: Circle())
+                            .background(DS.accent, in: Circle())
                     }
                     .accessibilityLabel(Text("Stop"))
                 }
@@ -400,41 +435,84 @@ struct WorkoutExerciseDetailView : View {
                 .padding(.leading, 20)
                 .padding(.trailing, 8)
                 .padding(.vertical, 8)
-                .glassEffect(.regular, in: .capsule)
-                .padding(.horizontal, 16)
+                .background(DS.chip, in: Capsule())
+                .overlay(Capsule().stroke(DS.line))
+                .padding(.horizontal, 24)
                 .padding(.bottom, 8)
             }
         }
     }
     
+    @Environment(\.dismiss) private var dismiss
+    
+    /// the best estimated one rep max of the last workouts, in kg
+    private var estimatedOneRepMax: Double? {
+        workoutExerciseHistory.prefix(5)
+            .flatMap { $0.workoutSets?.array as? [WorkoutSet] ?? [] }
+            .compactMap { $0.estimatedOneRepMax(maxReps: 12) }
+            .max()
+    }
+    
     var body: some View {
-        List {
-            header
-            
-            Section {
-                TextField("Comment", text: workoutExerciseComment, onEditingChanged: { isEditingTextField in
-                    if !isEditingTextField {
-                        self.adjustAndSaveWorkoutExerciseCommentInput()
-                    }
-                })
-
-                currentWorkoutSets
-                addSetButton
+        VStack(spacing: 0) {
+            DSNavBar(title: exerciseIndexTitle) {
+                DSCircleButton(systemImage: "chevron.left") { self.dismiss() }
+            } trailing: {
+                Menu {
+                    Button("Exercise Info", systemImage: "info.circle") { self.showExerciseInfo = true }
+                    Button("Add Set", systemImage: "plus") { self.addSet() }
+                } label: {
+                    DSCircleLabel(systemImage: "ellipsis")
+                }
             }
             
-            historyWorkoutSets
+            List {
+                header
+                
+                DSCardCap(top: true)
+                currentWorkoutSets
+                HStack {
+                    TextField("Comment", text: workoutExerciseComment, onEditingChanged: { isEditingTextField in
+                        if !isEditingTextField {
+                            self.adjustAndSaveWorkoutExerciseCommentInput()
+                        }
+                    })
+                    .font(.subheadline)
+                    Button { self.addSet() } label: {
+                        DSDot { Image(systemName: "plus").font(.footnote.weight(.semibold)).foregroundColor(DS.ink) }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Add Set"))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .cardRow()
+                DSCardCap(top: false)
+                
+                historyWorkoutSets
+                
+                Color.clear.frame(height: 12).dsListRow()
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.immediately)
+            .environment(\.defaultMinListRowHeight, 0)
         }
-        .listStyle(.insetGrouped)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 if isCurrentWorkout {
                     restTimerBar
                 }
                 if selectedWorkoutSet != nil &&
-                    (self.workoutExercise.workoutSets?.contains(self.selectedWorkoutSet!) ?? false) &&
-                    editMode?.wrappedValue != .active {
+                    (self.workoutExercise.workoutSets?.contains(self.selectedWorkoutSet!) ?? false) {
                     workoutSetEditor
-                } // TODO: else if workoutExercise is finished, show next exercise / finish workout button
+                }
+            }
+        }
+        .dsScreen()
+        .navigationDestination(isPresented: $showExerciseInfo) {
+            if let exercise = workoutExercise.exercise(in: exerciseStore.exercises) {
+                ExerciseDetailView(exercise: exercise).environmentObject(self.settingsStore)
             }
         }
         .sheet(isPresented: $showPlateCalculator) {
@@ -442,39 +520,163 @@ struct WorkoutExerciseDetailView : View {
                 PlateCalculatorView(totalWeight: WeightUnit.convert(weight: (selectedWorkoutSet ?? firstUncompletedSet)?.weightValue ?? 0, from: .metric, to: settingsStore.weightUnit))
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) {
-                                self.showPlateCalculator = false
-                            }
+                            Button(role: .close) { self.showPlateCalculator = false }
                         }
                     }
             }
             .environmentObject(settingsStore)
             .presentationDetents([.medium, .large])
         }
-        .navigationDestination(isPresented: $showExerciseInfo) {
-            if let exercise = workoutExercise.exercise(in: exerciseStore.exercises) {
-                ExerciseDetailView(exercise: exercise).environmentObject(self.settingsStore)
-            }
-        }
-        .navigationTitle(Text(workoutExercise.exercise(in: exerciseStore.exercises)?.title ?? ""))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if workoutExercise.exercise(in: exerciseStore.exercises) != nil {
-                    Button("Exercise Info", systemImage: "info.circle") {
-                        showExerciseInfo = true
+        .sheet(isPresented: $showReplaceSheet) {
+            NavigationStack {
+                ExerciseSingleSelectionView(exerciseGroups: ExerciseStore.splitIntoMuscleGroups(exercises: exerciseStore.shownExercises)) { exercise in
+                    self.workoutExercise.exerciseUuid = exercise.uuid
+                    self.managedObjectContext.saveOrCrash()
+                    self.showReplaceSheet = false
+                }
+                .navigationTitle("Replace")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { self.showReplaceSheet = false }
                     }
                 }
-                EditButton()
             }
+        }
+        .sheet(isPresented: $showWorkingWeight) {
+            WorkingWeightSheet(title: exercise?.title ?? "", oneRepMax: estimatedOneRepMax) { warmUp, working in
+                for case let set as WorkoutSet in self.workoutExercise.workoutSets ?? [] where !set.isCompleted {
+                    set.weightValue = set.tagValue == .warmUp ? warmUp : working
+                    if set.repetitions == nil { set.repetitionsValue = set.minTargetRepetitionsValue ?? 5 }
+                }
+                self.managedObjectContext.saveOrCrash()
+                self.showWorkingWeight = false
+            }
+            .environmentObject(settingsStore)
+            .presentationDetents([.height(470), .large])
+            .presentationBackground(DS.card)
+            .presentationCornerRadius(36)
         }
         .onAppear {
             self.select(set: self.firstUncompletedSet, forceNoAnimation: true)
-//            self.fetchWorkoutExerciseHistory()
         }
         .onDisappear {
             self.managedObjectContext.saveOrCrash()
         }
+    }
+    
+    private func addSet() {
+        let workoutSet = WorkoutSet.create(context: self.workoutExercise.managedObjectContext!)
+        workoutSet.workoutExercise = self.workoutExercise
+        self.select(set: self.firstUncompletedSet)
+        if !self.isCurrentWorkout {
+            // don't allow uncompleted sets if not in current workout
+            workoutSet.isCompleted = true
+        }
+        self.managedObjectContext.saveOrCrash()
+    }
+}
+
+private extension View {
+    /// a row inside a card that is made of several list rows
+    func cardRow() -> some View {
+        self
+            .listRowBackground(DS.card.padding(.horizontal, DS.screenPadding))
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: DS.screenPadding, bottom: 0, trailing: DS.screenPadding))
+    }
+}
+
+/// Suggests the warm-up and the working weight from the estimated one rep max.
+struct WorkingWeightSheet: View {
+    @EnvironmentObject var settingsStore: SettingsStore
+    @Environment(\.dismiss) private var dismiss
+    
+    let title: String
+    let oneRepMax: Double? // kg
+    let onApply: (_ warmUp: Double, _ working: Double) -> Void
+    
+    @State private var expanded: Int?
+    
+    private func rounded(_ weight: Double) -> Double {
+        let unit = settingsStore.weightUnit
+        let value = WeightUnit.convert(weight: weight, from: .metric, to: unit)
+        let step = unit.barbellIncrement
+        return WeightUnit.convert(weight: (value / step).rounded() * step, from: unit, to: .metric)
+    }
+    
+    private func weightColumn(_ weight: Double?, _ caption: String) -> some View {
+        VStack(spacing: 4) {
+            Text(weight.map { WeightUnit.format(weight: $0, from: .metric, to: settingsStore.weightUnit) } ?? "—")
+                .font(.title.bold())
+                .foregroundColor(DS.ink)
+            Text(caption.localized)
+                .font(.footnote)
+                .foregroundColor(DS.sub)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
+    private func infoRow(_ index: Int, _ systemImage: String, _ title: String, _ text: String) -> some View {
+        Button { withAnimation { expanded = expanded == index ? nil : index } } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    Image(systemName: systemImage).font(.subheadline).foregroundColor(DS.sub)
+                    Text(title.localized).font(.subheadline.weight(.semibold)).foregroundColor(DS.ink).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: expanded == index ? "chevron.down" : "chevron.right").font(.footnote.weight(.semibold)).foregroundColor(DS.sub)
+                }
+                if expanded == index {
+                    Text(text.localized).font(.footnote).foregroundColor(DS.sub).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DS.chip, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+    
+    var body: some View {
+        let warmUp = oneRepMax.map { rounded($0 * 0.5) }
+        let working = oneRepMax.map { rounded($0 * 0.75) }
+        ScrollView {
+        VStack(spacing: 14) {
+            HStack {
+                DSCircleButton(systemImage: "chevron.left") { self.dismiss() }
+                Spacer()
+                VStack(spacing: 1) {
+                    Text("Working Weight Setup").font(.headline).foregroundColor(DS.ink)
+                    Text(title).font(.caption).foregroundColor(DS.sub).lineLimit(1)
+                }
+                Spacer()
+                DSCircleButton(systemImage: "xmark") { self.dismiss() }
+            }
+            HStack(spacing: 0) {
+                weightColumn(warmUp, "Warm-up weight\n(50% of 1RM)")
+                DS.line.frame(width: 0.5, height: 64)
+                weightColumn(working, "Working weight\n(75% of 1RM)")
+            }
+            .padding(.vertical, 6)
+            if oneRepMax == nil {
+                Text("Do a few sets of the exercise first, then the weights can be calculated.")
+                    .font(.footnote).foregroundColor(DS.sub).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            infoRow(0, "dumbbell.fill", "Weight calculation formula", "The one rep max (1RM) is estimated from your best recent set with the Brzycki formula: weight × 36 / (37 − reps).")
+            infoRow(1, "exclamationmark.triangle.fill", "Progressive overload tips", "Add a little weight or one repetition when you complete all sets with good technique.")
+            DSPrimaryButton(title: "Calculate Sets".localized, isEnabled: oneRepMax != nil) {
+                if let warmUp = warmUp, let working = working { self.onApply(warmUp, working) }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
     }
 }
 

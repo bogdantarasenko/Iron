@@ -37,20 +37,8 @@ struct ContentView : View {
     
     private var tabView: some View {
         TabView(selection: $sceneState.selectedTab) {
-            Tab("Overview", systemImage: "house", value: SceneState.Tab.feed) {
-                FeedView()
-            }
-            
-            Tab("History", systemImage: "clock", value: SceneState.Tab.history) {
-                HistoryView()
-            }
-            
-            Tab("Workout", systemImage: "plus.diamond", value: SceneState.Tab.workout) {
-                WorkoutTab()
-            }
-            
-            Tab("Exercises", systemImage: "tray.full", value: SceneState.Tab.exercises) {
-                ExerciseMuscleGroupsView()
+            Tab("Workouts", systemImage: "dumbbell.fill", value: SceneState.Tab.feed) {
+                HomeView()
             }
             
             Tab("Profile", systemImage: "person.fill", value: SceneState.Tab.settings) {

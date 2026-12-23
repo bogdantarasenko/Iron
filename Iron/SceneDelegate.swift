@@ -171,14 +171,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 
 class SceneState: ObservableObject {
-    @Published var selectedTabNumber: Int = Tab.workout.rawValue
+    @Published var selectedTabNumber: Int = Tab.feed.rawValue
     
+    /// Only `feed` and `settings` are tabs, the workout is presented over the feed and the other screens are opened from it.
     var selectedTab: Tab {
         get {
-            Tab(rawValue: selectedTabNumber) ?? Tab.feed
+            Tab(rawValue: selectedTabNumber) == .settings ? .settings : .feed
         }
         set {
-            selectedTabNumber = newValue.rawValue
+            selectedTabNumber = (newValue == .settings ? Tab.settings : Tab.feed).rawValue
+            if newValue == .workout {
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: Workout.showCurrentWorkoutNotification, object: nil)
+                }
+            }
         }
     }
     

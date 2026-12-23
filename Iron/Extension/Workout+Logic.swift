@@ -157,6 +157,21 @@ extension Workout {
         }
     }
     
+    /// Posted when the current workout should be brought up.
+    static let showCurrentWorkoutNotification = Notification.Name("showCurrentWorkout")
+    
+    /// Starts the workout and brings it up. There can only be one current workout, so if another one is in progress this one is discarded and the one in progress is brought up instead.
+    func startUnlessInProgress() {
+        guard let context = managedObjectContext else { return }
+        let inProgress = ((try? context.fetch(Workout.currentWorkoutFetchRequest)) ?? []).contains { $0 != self }
+        if inProgress {
+            context.delete(self)
+        } else {
+            startOrCrash()
+        }
+        NotificationCenter.default.post(name: Workout.showCurrentWorkoutNotification, object: nil)
+    }
+    
     func cancelOrCrash() {
         do {
             os_log("Cancelling workout", log: .workoutData)

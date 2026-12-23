@@ -69,8 +69,25 @@ public class WorkoutRoutine: NSManagedObject, Codable {
         }
     }
     
+    /// Repeat the routine every n days instead of on fixed weekdays, stored as "every:n".
+    public var intervalDays: Int? {
+        get {
+            guard let weekdays = weekdays, weekdays.hasPrefix("every:") else { return nil }
+            return Int(weekdays.dropFirst("every:".count))
+        }
+        set {
+            weekdays = newValue.map { "every:\(max($0, 1))" }
+        }
+    }
+    
     public func isPlanned(on date: Date, calendar: Calendar = .current) -> Bool {
-        weekdayValues.contains(calendar.component(.weekday, from: date))
+        if let interval = intervalDays {
+            let last = (workouts as? Set<Workout>)?.compactMap { $0.start }.max()
+            guard let last = last else { return true }
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: last), to: calendar.startOfDay(for: date)).day ?? 0
+            return days >= interval
+        }
+        return weekdayValues.contains(calendar.component(.weekday, from: date))
     }
     
     public func createWorkout(context: NSManagedObjectContext) -> Workout {

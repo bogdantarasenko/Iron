@@ -82,7 +82,7 @@ struct FeedView : View {
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle(Text("My Workouts"))
+            .navigationTitle(Text("Statistics"))
             .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(item: $selectedWorkout) { workout in
                 WorkoutDetailView(workout: workout)

@@ -65,6 +65,7 @@ struct ExerciseMuscleMapView: View {
             bodyView(side: .front)
             bodyView(side: .back)
         }
+        .allowsHitTesting(false)
         .accessibilityHidden(true) // the muscles are listed as text next to the map
     }
 }
@@ -110,6 +111,7 @@ struct MuscleTile: View {
             .frame(width: size, height: size)
             .background(Color(.tertiarySystemFill))
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius ?? size / 2, style: .continuous))
+            .allowsHitTesting(false) // the body view would swallow the taps of the cards it is shown on
             .accessibilityHidden(true)
     }
 }

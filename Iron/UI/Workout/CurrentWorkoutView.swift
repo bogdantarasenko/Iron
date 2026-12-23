@@ -125,9 +125,6 @@ struct CurrentWorkoutView: View {
     
     private func currentWorkoutExerciseDetailView(workoutExercise: WorkoutExercise) -> some View {
         WorkoutExerciseDetailView(workoutExercise: workoutExercise)
-            .safeAreaBar(edge: .top) {
-                TimerBannerView(workout: workout)
-            }
             .environmentObject(settingsStore)
     }
 
@@ -284,37 +281,88 @@ struct CurrentWorkoutView: View {
         }
     }
     
+    @Environment(\.dismiss) private var dismiss
+    @State private var showDetailsEditor = false
+    
+    private var currentExercise: WorkoutExercise? {
+        workoutExercises.first { !($0.isCompleted ?? false) }
+    }
+    
+    private func exerciseCard(_ workoutExercise: WorkoutExercise) -> some View {
+        let exercise = workoutExercise.exercise(in: exerciseStore.exercises)
+        let totalSets = workoutExercise.workoutSets?.count ?? 0
+        let completedSets = workoutExercise.numberOfCompletedSets ?? 0
+        let isCompleted = workoutExercise.isCompleted ?? false
+        var subtitle = Plural.setsShort(totalSets)
+        // the warm-up set has no target repetitions
+        if let first = (workoutExercise.workoutSets?.array as? [WorkoutSet])?.first(where: { $0.minTargetRepetitions != nil || $0.maxTargetRepetitions != nil }), let reps = WorkoutRoutineSetCell.repetitionIntervalString(minRepetitions: first.minTargetRepetitions?.intValue, maxRepetitions: first.maxTargetRepetitions?.intValue) {
+            subtitle += "  •  " + reps + " " + ((exercise?.isTimeBased ?? false) ? "sec" : "reps").localized
+        }
+        if isInSuperset(workoutExercise) { subtitle = "Superset".localized + "  •  " + subtitle }
+        
+        return HStack(spacing: 6) {
+            if workoutExercise == currentExercise {
+                Text("Now")
+                    .font(.caption2.weight(.bold))
+                    .textCase(.uppercase)
+                    .foregroundColor(DS.onAccent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(DS.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .fixedSize()
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: 18, height: 60)
+            }
+            DSExerciseRow(exercise: exercise, subtitle: subtitle) {
+                if isCompleted {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(DS.onAccent)
+                        .frame(width: 22, height: 22)
+                        .background(DS.accent, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                } else {
+                    DSChip(text: "\(totalSets > 0 ? completedSets * 100 / totalSets : 0)%", font: .footnote, foreground: DS.sub)
+                }
+            }
+            .padding(EdgeInsets(top: 9, leading: 10, bottom: 9, trailing: 14))
+            .background(DS.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .background(
+            NavigationLink("", destination: currentWorkoutExerciseDetailView(workoutExercise: workoutExercise)).opacity(0)
+        )
+    }
+    
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    stats
-                }
-                if !targetMuscles.isEmpty {
-                    Section(header: Text("Target Muscles")) {
-                        TargetMusclesView(entries: targetMuscles)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets())
+            VStack(spacing: 0) {
+                DSNavBar(title: workout.displayTitle(in: exerciseStore.exercises)) {
+                    DSCircleButton(systemImage: "xmark") { self.dismiss() }
+                } trailing: {
+                    Menu {
+                        Button("Review & Finish", systemImage: "checkmark") { self.activeSheet = .finish }
+                        Button("Add Exercises", systemImage: "plus") { self.activeSheet = .exerciseSelector }
+                        Button("Edit Workout", systemImage: "pencil") { self.showDetailsEditor = true }
+                        Button("Discard Workout", systemImage: "trash", role: .destructive) {
+                            if (self.workout.workoutExercises?.count ?? 0) == 0 { self.cancelWorkout() } else { self.showingCancelActionSheet = true }
+                        }
+                    } label: {
+                        DSCircleLabel(systemImage: "ellipsis")
                     }
                 }
-                Section {
-                    // TODO: add clear button
-                    TextField("Title", text: workoutTitle, onEditingChanged: { isEditingTextField in
-                        if !isEditingTextField {
-                            self.adjustAndSaveWorkoutTitleInput()
-                        }
-                    })
-                    .submitLabel(.done)
-                    TextField("Comment", text: workoutComment, onEditingChanged: { isEditingTextField in
-                        if !isEditingTextField {
-                            self.adjustAndSaveWorkoutCommentInput()
-                        }
-                    })
-                    .submitLabel(.done)
+                
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    DSStats(items: [
+                        ("Calories", "\(WorkoutEstimate.kcal(duration: workout.safeDuration))"),
+                        ("Time", WorkoutEstimate.durationString(workout.safeDuration)),
+                        ("Volume", WeightUnit.format(weight: workout.totalCompletedWeight ?? 0, from: .metric, to: settingsStore.weightUnit)),
+                    ])
                 }
-                Section(header: Text("Exercises")) {
+                .padding(.horizontal, 8)
+                
+                List {
                     ForEach(workoutExercises) { workoutExercise in
-                        self.workoutExerciseCell(workoutExercise: workoutExercise)
+                        exerciseCard(workoutExercise)
+                            .dsListRow(bottom: 12)
                     }
                     .onDelete { offsets in
                         let workoutExercises = self.workoutExercises
@@ -330,39 +378,63 @@ struct CurrentWorkoutView: View {
                         self.workout.workoutExercises = NSOrderedSet(array: workoutExercises)
                     }
                     
-                    Button(action: {
+                    Button {
                         self.activeSheet = .exerciseSelector
-                    }) {
-                        HStack {
-                            Image(systemName: "plus")
-                            Text("Add Exercises")
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus").font(.footnote.weight(.semibold))
+                            Text("Add Exercises").font(.subheadline)
                         }
+                        .foregroundColor(DS.ink)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.plain)
+                    .dsListRow(bottom: 90)
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .environment(\.defaultMinListRowHeight, 0)
+                .padding(.top, 4)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Button {
+                    self.activeSheet = .finish
+                } label: {
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        HStack(spacing: 10) {
+                            Image(systemName: "pause.fill").font(.system(size: 15))
+                            Text(String(format: "%d:%02d:%02d", Int(workout.safeDuration) / 3600, Int(workout.safeDuration) / 60 % 60, Int(workout.safeDuration) % 60))
+                                .font(.title3.weight(.semibold).monospacedDigit())
+                        }
+                        .foregroundColor(DS.ink)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .background(DS.accentTint, in: Capsule())
+                        .overlay(Capsule().stroke(DS.accent, lineWidth: 1))
                     }
                 }
-                Section {
-                    Button(action: {
-                        self.activeSheet = .finish
-                    }) {
-                        HStack {
-                            Image(systemName: "checkmark")
-                            Text("Review & Finish")
-                        }
-                    }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 8)
+            }
+            .background(alignment: .top) {
+                LinearGradient(colors: [Color(white: 0.5).opacity(0.33), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 440)
+                    .ignoresSafeArea()
+            }
+            .dsScreen()
+            .confirmationDialog("This cannot be undone.", isPresented: $showingCancelActionSheet, titleVisibility: .visible) {
+                Button("Discard Workout", role: .destructive) {
+                    self.cancelWorkout()
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollDismissesKeyboard(.immediately)
-            .safeAreaBar(edge: .top) {
-                TimerBannerView(workout: workout)
-            }
-            .navigationTitle(Text(workout.displayTitle(in: exerciseStore.exercises)))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    cancelButton
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    EditButton()
+            .alert("Edit Workout", isPresented: $showDetailsEditor) {
+                TextField("Title", text: workoutTitle)
+                TextField("Comment", text: workoutComment)
+                Button("Done") {
+                    self.adjustAndSaveWorkoutTitleInput()
+                    self.adjustAndSaveWorkoutCommentInput()
                 }
             }
         }
