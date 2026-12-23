@@ -303,8 +303,9 @@ struct WorkoutExerciseDetailView : View {
                 feedbackGenerator.notificationOccurred(.success)
                 AudioServicesPlaySystemSound(1103) // Tink sound
                 
-                if !self.workoutExercise.supersetWithNext { // in a superset the rest comes after the last exercise
-                    self.restTimerStore.restTimerDuration = self.restTimerDuration
+                if !self.workoutExercise.supersetWithNext, RestSettings.autoStart { // in a superset the rest comes after the last exercise
+                    // after the last set the longer rest before the next exercise begins
+                    self.restTimerStore.restTimerDuration = self.firstUncompletedSet == nil ? RestSettings.betweenExercises : self.restTimerDuration
                     self.restTimerStore.restTimerStart = Date() // start the rest timer
                 }
             }
@@ -446,8 +447,10 @@ struct WorkoutExerciseDetailView : View {
     @Environment(\.dismiss) private var dismiss
     
     /// the best estimated one rep max of the last workouts, in kg
+    @State private var useWholeHistory = false
+    
     private var estimatedOneRepMax: Double? {
-        workoutExerciseHistory.prefix(5)
+        workoutExerciseHistory.prefix(useWholeHistory ? Int.max : 5)
             .flatMap { $0.workoutSets?.array as? [WorkoutSet] ?? [] }
             .compactMap { $0.estimatedOneRepMax(maxReps: 12) }
             .max()
@@ -509,6 +512,7 @@ struct WorkoutExerciseDetailView : View {
                 }
             }
         }
+        .dsAttribution()
         .dsScreen()
         .navigationDestination(isPresented: $showExerciseInfo) {
             if let exercise = workoutExercise.exercise(in: exerciseStore.exercises) {
@@ -544,7 +548,7 @@ struct WorkoutExerciseDetailView : View {
             }
         }
         .sheet(isPresented: $showWorkingWeight) {
-            WorkingWeightSheet(title: exercise?.title ?? "", oneRepMax: estimatedOneRepMax) { warmUp, working in
+            WorkingWeightSheet(title: exercise?.title ?? "", oneRepMax: estimatedOneRepMax, onRecalculate: { self.useWholeHistory.toggle() }) { warmUp, working in
                 for case let set as WorkoutSet in self.workoutExercise.workoutSets ?? [] where !set.isCompleted {
                     set.weightValue = set.tagValue == .warmUp ? warmUp : working
                     if set.repetitions == nil { set.repetitionsValue = set.minTargetRepetitionsValue ?? 5 }
@@ -553,7 +557,7 @@ struct WorkoutExerciseDetailView : View {
                 self.showWorkingWeight = false
             }
             .environmentObject(settingsStore)
-            .presentationDetents([.height(470), .large])
+            .presentationDetents([.height(510), .large])
             .presentationBackground(DS.card)
             .presentationCornerRadius(36)
         }
@@ -594,6 +598,7 @@ struct WorkingWeightSheet: View {
     
     let title: String
     let oneRepMax: Double? // kg
+    var onRecalculate: (() -> Void)? = nil
     let onApply: (_ warmUp: Double, _ working: Double) -> Void
     
     @State private var expanded: Int?
@@ -670,6 +675,19 @@ struct WorkingWeightSheet: View {
             infoRow(1, "exclamationmark.triangle.fill", "Progressive overload tips", "Add a little weight or one repetition when you complete all sets with good technique.")
             DSPrimaryButton(title: "Calculate Sets".localized, isEnabled: oneRepMax != nil) {
                 if let warmUp = warmUp, let working = working { self.onApply(warmUp, working) }
+            }
+            if let onRecalculate = onRecalculate {
+                Button(action: onRecalculate) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.triangle.2.circlepath").font(.caption)
+                        Text("Recalculate").font(.footnote)
+                    }
+                    .foregroundColor(DS.ink)
+                    .padding(.horizontal, 12)
+                    .frame(height: 30)
+                    .background(DS.chip, in: Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 16)

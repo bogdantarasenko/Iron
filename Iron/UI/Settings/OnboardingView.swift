@@ -27,7 +27,7 @@ enum PlanGenerator {
     
     /// - Parameter avoid: muscles (body map) that should not be the primary muscle of an exercise
     @discardableResult
-    static func createPlan(context: NSManagedObjectContext, exercises: [Exercise], goal: Profile.Goal?, avoid: Set<Muscle>, target: Set<Muscle> = []) -> WorkoutPlan {
+    static func createPlan(context: NSManagedObjectContext, exercises: [Exercise], goal: Profile.Goal?, avoid: Set<Muscle>, target: Set<Muscle> = [], experience: Profile.Experience? = nil) -> WorkoutPlan {
         let plan = WorkoutPlan.create(context: context)
         plan.title = "My Plan".localized
         let reps = repetitions(for: goal)
@@ -41,7 +41,7 @@ enum PlanGenerator {
                 routineExercise.exerciseUuid = exercise.uuid
                 // one more set for the muscles the user wants to focus on
                 let isTarget = exercise.primaryMuscle.first.flatMap({ Exercise.bodyMapMuscle(for: $0) }).map { target.contains($0) } ?? false
-                routineExercise.workoutRoutineSets = NSOrderedSet(array: (0..<(isTarget ? 4 : 3)).map { _ -> WorkoutRoutineSet in
+                routineExercise.workoutRoutineSets = NSOrderedSet(array: (0..<((isTarget ? 4 : 3) + (experience == .advanced ? 1 : 0))).map { _ -> WorkoutRoutineSet in
                     let set = WorkoutRoutineSet.create(context: context)
                     if exercise.isTimeBased {
                         set.minRepetitionsValue = 30
@@ -70,22 +70,25 @@ struct DSRuler: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     var vertical = false
+    /// every n-th tick is longer and labeled
+    var major = 10
+    var label: (Int) -> String = { "\($0)" }
     
     @State private var position: Int?
     
     private func tick(_ v: Int) -> some View {
-        let major = v % 10 == 0
+        let major = v % self.major == 0
         return Group {
             if vertical {
                 HStack(spacing: 14) {
                     DS.faint.frame(width: major ? 60 : 40, height: 1)
-                    if major { Text("\(v)").font(.caption).foregroundColor(DS.sub).fixedSize() }
+                    if major { Text(label(v)).font(.caption).foregroundColor(DS.sub).fixedSize() }
                     Spacer(minLength: 0)
                 }
                 .frame(height: 10)
             } else {
                 VStack(spacing: 6) {
-                    Text(major ? "\(v)" : " ").font(.caption).foregroundColor(DS.sub).fixedSize().frame(width: 10)
+                    Text(major ? label(v) : " ").font(.caption).foregroundColor(DS.sub).fixedSize().frame(width: 10)
                     Spacer(minLength: 0)
                     DS.faint.frame(width: 1, height: major ? 60 : 40)
                 }
@@ -117,6 +120,7 @@ struct DSRuler: View {
             }
         }
         .onAppear { position = value }
+        .onChange(of: value) { if position != value { position = value } }
         .onChange(of: position) { if let position = position, position != value { value = position } }
         .sensoryFeedback(.selection, trigger: value)
     }
@@ -126,42 +130,77 @@ struct OnboardingView: View {
     @Environment(\.managedObjectContext) var managedObjectContext
     @EnvironmentObject var settingsStore: SettingsStore
     @EnvironmentObject var exerciseStore: ExerciseStore
-    
+
     let onFinish: () -> Void
-    
+
     private enum Step: Int, CaseIterable {
-        case goal, birthDate, height, weight, targetWeight, targetMuscles, avoid, summary, analysis, plan
+        case goal, birthDate, height, weight, targetWeight, summary, targetMuscles, avoid, analysis, plan
     }
-    
+
+    /// A chip of the muscle steps, it stands for one or more muscles of the body map.
+    private struct MuscleGroup: Hashable {
+        let title: String
+        let muscles: [Muscle]
+    }
+
+    private static let allMuscles: [Muscle] = [.chest, .upperBack, .lowerBack, .trapezius, .deltoids, .biceps, .triceps, .abs, .obliques, .quadriceps, .hamstring, .gluteal, .calves]
+    private static let fullBody = MuscleGroup(title: "Full Body", muscles: [])
+    private static let targetGroups = [
+        fullBody,
+        MuscleGroup(title: "Chest", muscles: [.chest]),
+        MuscleGroup(title: "Back", muscles: [.upperBack, .lowerBack, .trapezius]),
+        MuscleGroup(title: "Shoulders", muscles: [.deltoids]),
+        MuscleGroup(title: "Biceps", muscles: [.biceps]),
+        MuscleGroup(title: "Triceps", muscles: [.triceps]),
+        MuscleGroup(title: "Abs", muscles: [.abs, .obliques]),
+        MuscleGroup(title: "Glutes", muscles: [.gluteal]),
+        MuscleGroup(title: "Legs", muscles: [.quadriceps, .hamstring, .calves]),
+    ]
+    private static let avoidGroups = [
+        MuscleGroup(title: "Hip Abductors", muscles: [.gluteal]), // the body map has no abductors
+        MuscleGroup(title: "Calves", muscles: [.calves]),
+        MuscleGroup(title: "Back", muscles: [.upperBack, .lowerBack, .trapezius]),
+        MuscleGroup(title: "Trapezius", muscles: [.trapezius]),
+        MuscleGroup(title: "Lower Back", muscles: [.lowerBack]),
+        MuscleGroup(title: "Lats", muscles: [.upperBack]),
+        MuscleGroup(title: "Triceps", muscles: [.triceps]),
+        MuscleGroup(title: "Middle Back", muscles: [.upperBack]),
+    ]
+
     @State private var step = Step.goal
     @State private var goal: Profile.Goal? = ProfileStore.shared.profile.goal
     @State private var sex: Profile.Sex = ProfileStore.shared.profile.sex ?? .male
     @State private var birthDate = ProfileStore.shared.profile.birthDate ?? Calendar.current.date(byAdding: .year, value: -25, to: Date())!
     @State private var height = Int(ProfileStore.shared.profile.height ?? 175)
+    @State private var heightInFeet = false
     @State private var weight = SettingsStore.shared.weightUnit == .imperial ? 165 : 75
     @State private var targetWeight = SettingsStore.shared.weightUnit == .imperial ? 165 : 75
     @State private var didChooseTargetWeight = false
     @State private var editingFromSummary = false
     @State private var showBMIInfo = false
-    @State private var target = Set<Muscle>()
-    @State private var avoid = Set<Muscle>()
+    @State private var experience: Profile.Experience = ProfileStore.shared.profile.experience ?? .beginner
+    @State private var place: Profile.Place = ProfileStore.shared.profile.place ?? .gym
+    @State private var targetSelection = Set<MuscleGroup>()
+    @State private var avoidSelection = Set<MuscleGroup>()
     @State private var createdPlan: WorkoutPlan?
-    
-    private static let selectableMuscles: [Muscle] = [.chest, .upperBack, .lowerBack, .trapezius, .deltoids, .biceps, .triceps, .abs, .quadriceps, .hamstring, .gluteal, .calves]
-    
+    @State private var week = 0
+
+    private var target: Set<Muscle> { Set(targetSelection.flatMap { $0.muscles }) }
+    private var avoid: Set<Muscle> { Set(avoidSelection.flatMap { $0.muscles }) }
+
     private var weightUnit: WeightUnit { settingsStore.weightUnit }
     private var weightUnitTitle: String { MeasurementFormatter().string(from: weightUnit.unit) }
-    
+
     private var age: Int {
         Calendar.current.dateComponents([.year], from: birthDate, to: Date()).year ?? 0
     }
-    
+
     private var bmi: Double {
         let kg = WeightUnit.convert(weight: Double(weight), from: weightUnit, to: .metric)
         let m = Double(height) / 100
         return m > 0 ? kg / (m * m) : 0
     }
-    
+
     private var bmiInfo: (title: String, text: String, color: Color) {
         switch bmi {
         case ..<18.5: return ("Underweight", "A little more food and strength training will help you get to a healthy weight.", DS.orange)
@@ -170,7 +209,10 @@ struct OnboardingView: View {
         default: return ("Obese", "Start gently and build the habit — every workout counts.", DS.red)
         }
     }
-    
+
+    /// the goal and the analysis follow the first set of designs: skip button, wide progress, smaller button
+    private var isWideStyle: Bool { step == .goal || step == .analysis }
+
     private func title(_ title: String, _ subtitle: String) -> some View {
         VStack(spacing: 8) {
             Text(title.localized)
@@ -185,14 +227,20 @@ struct OnboardingView: View {
         .padding(.horizontal, 24)
         .padding(.top, 20)
     }
-    
+
     private func bigValue(_ value: String, _ unit: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(value).font(.system(size: 56, weight: .semibold).monospacedDigit()).foregroundColor(DS.ink)
             Text(unit).font(.title2).foregroundColor(DS.sub)
         }
     }
-    
+
+    private func unitSwitch<Value: Hashable>(_ items: [(Value, String)], _ selection: Binding<Value>) -> some View {
+        DSSegmented(items: items.map { ($0.0, $0.1) }, selection: selection)
+            .frame(width: 92)
+            .padding(.top, 16)
+    }
+
     private func bodyMap(highlight: [Muscle]) -> some View {
         HStack(spacing: 28) {
             ForEach([BodySide.front, .back], id: \.self) { side in
@@ -204,15 +252,22 @@ struct OnboardingView: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
-    
-    private func chips(_ selection: Binding<Set<Muscle>>) -> some View {
+
+    private func chips(_ groups: [MuscleGroup], _ selection: Binding<Set<MuscleGroup>>) -> some View {
         FlowLayout(spacing: 10) {
-            ForEach(Self.selectableMuscles, id: \.self) { muscle in
-                let isOn = selection.wrappedValue.contains(muscle)
+            ForEach(groups, id: \.self) { group in
+                let isOn = selection.wrappedValue.contains(group)
                 Button {
-                    if isOn { selection.wrappedValue.remove(muscle) } else { selection.wrappedValue.insert(muscle) }
+                    if isOn {
+                        selection.wrappedValue.remove(group)
+                    } else if group == Self.fullBody {
+                        selection.wrappedValue = [group]
+                    } else {
+                        selection.wrappedValue.remove(Self.fullBody)
+                        selection.wrappedValue.insert(group)
+                    }
                 } label: {
-                    Text(muscle.displayName)
+                    Text(group.title.localized)
                         .font(.subheadline)
                         .foregroundColor(isOn ? DS.onAccent : DS.ink)
                         .padding(.horizontal, 12)
@@ -224,9 +279,23 @@ struct OnboardingView: View {
         }
         .padding(.horizontal, 24)
     }
-    
+
     private static let goalEmoji: [Profile.Goal: String] = [.strength: "\u{1F3CB}\u{FE0F}", .muscle: "\u{1F4AA}", .composition: "\u{1F3C3}", .weightLoss: "\u{1F957}"]
-    
+
+    private var heightInches: Binding<Int> {
+        Binding(get: { Int((Double(height) / 2.54).rounded()) }, set: { height = Int((Double($0) * 2.54).rounded()) })
+    }
+
+    private var weightUnitBinding: Binding<WeightUnit> {
+        Binding(get: { weightUnit }, set: { newValue in
+            let old = weightUnit
+            guard newValue != old else { return }
+            weight = min(max(Int(WeightUnit.convert(weight: Double(weight), from: old, to: newValue).rounded()), 30), 300)
+            targetWeight = min(max(Int(WeightUnit.convert(weight: Double(targetWeight), from: old, to: newValue).rounded()), 30), 300)
+            settingsStore.weightUnit = newValue
+        })
+    }
+
     @ViewBuilder
     private var content: some View {
         switch step {
@@ -271,16 +340,25 @@ struct OnboardingView: View {
                 .padding(.top, 40)
         case .height:
             title("How Tall Are You?", "To calculate your parameters.")
+            unitSwitch([(false, "cm".localized), (true, "ft".localized)], $heightInFeet)
             ZStack(alignment: .leading) {
-                DSRuler(value: $height, range: 120...230, vertical: true)
-                bigValue("\(height)", MeasurementFormatter().string(from: UnitLength.centimeters))
-                    .padding(.leading, 130)
-                    .allowsHitTesting(false)
+                if heightInFeet {
+                    DSRuler(value: heightInches, range: 47...91, vertical: true, major: 12, label: { "\($0 / 12)′" })
+                    bigValue("\(heightInches.wrappedValue / 12)′ \(heightInches.wrappedValue % 12)″", "ft".localized)
+                        .padding(.leading, 130)
+                        .allowsHitTesting(false)
+                } else {
+                    DSRuler(value: $height, range: 120...230, vertical: true)
+                    bigValue("\(height)", MeasurementFormatter().string(from: UnitLength.centimeters))
+                        .padding(.leading, 130)
+                        .allowsHitTesting(false)
+                }
             }
-            .frame(height: 480)
-            .padding(.top, 24)
+            .frame(height: 440)
+            .padding(.top, 8)
         case .weight:
             title("What's Your Current Weight?", "To personalize your plan.")
+            unitSwitch([(WeightUnit.metric, "kg".localized), (WeightUnit.imperial, "lb".localized)], weightUnitBinding)
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(String(format: "%.1f", bmi)).font(.title.bold()).foregroundColor(DS.ink)
@@ -299,8 +377,8 @@ struct OnboardingView: View {
             .background(DS.greenTint)
             .overlay(alignment: .leading) { DS.green.frame(width: 3) }
             .padding(.top, 20)
-            bigValue("\(weight)", weightUnitTitle).padding(.top, 36)
-            DSRuler(value: $weight, range: 30...300).frame(height: 120).padding(.top, 20)
+            bigValue("\(weight)", weightUnitTitle).padding(.top, 66)
+            DSRuler(value: $weight, range: 30...300).frame(height: 120).padding(.top, 44).id(weightUnit)
         case .targetWeight:
             title("Target Weight", "We'll build the plan so that you reach it.")
             VStack(alignment: .leading, spacing: 18) {
@@ -319,16 +397,8 @@ struct OnboardingView: View {
             .padding(.horizontal, 16)
             .padding(.top, 44)
             bigValue("\(targetWeight)", weightUnitTitle).padding(.top, 44)
-            DSRuler(value: $targetWeight, range: 30...300).frame(height: 120).padding(.top, 110)
+            DSRuler(value: $targetWeight, range: 30...300).frame(height: 120).padding(.top, 176)
                 .onChange(of: targetWeight) { didChooseTargetWeight = true }
-        case .targetMuscles:
-            title("Target Muscles", "Select the areas")
-            bodyMap(highlight: Array(target)).padding(.top, 56).padding(.bottom, 60)
-            chips($target)
-        case .avoid:
-            title("Muscles to Avoid", "Select the muscles to skip — leave it empty to train everything.")
-            bodyMap(highlight: Array(avoid)).padding(.top, 24).padding(.bottom, 28)
-            chips($avoid)
         case .summary:
             title("Your Profile", "Check it and fix it if necessary.")
             DSSection {
@@ -338,14 +408,37 @@ struct OnboardingView: View {
                 summaryRow("Current Weight", "\(weight) " + weightUnitTitle, .weight)
                 summaryRow("Goal", goal?.title.localized ?? "Not Set".localized, .goal)
                 summaryRow("Target Weight", "\(targetWeight) " + weightUnitTitle, .targetWeight)
-                summaryRow("Target Muscles", target.isEmpty ? "Full Body".localized : target.map { $0.displayName }.sorted().joined(separator: ", "), .targetMuscles)
-                summaryRow("Muscles to Avoid", avoid.isEmpty ? "None".localized : avoid.map { $0.displayName }.sorted().joined(separator: ", "), .avoid)
+                Menu {
+                    ForEach(Profile.Experience.allCases, id: \.self) { value in
+                        Button(value.title.localized) { self.experience = value }
+                    }
+                } label: {
+                    summaryLabel("Training Experience", experience.title.localized)
+                }
+                .buttonStyle(.plain)
+                Menu {
+                    ForEach(Profile.Place.allCases, id: \.self) { value in
+                        Button(value.title.localized) { self.place = value }
+                    }
+                } label: {
+                    summaryLabel("Training Place", place.title.localized)
+                }
+                .buttonStyle(.plain)
+                summaryRow("Limitations", avoidSelection.isEmpty ? "None".localized : avoidSelection.map { $0.title.localized }.sorted().joined(separator: ", "), .avoid)
             }
             .padding(.horizontal, 16)
             .padding(.top, 24)
+        case .targetMuscles:
+            title("Target Muscles", "Select the areas")
+            bodyMap(highlight: targetSelection.contains(Self.fullBody) ? Self.allMuscles : Array(target)).padding(.top, 76).padding(.bottom, 116)
+            chips(Self.targetGroups, $targetSelection)
+        case .avoid:
+            title("Muscles to Avoid", "Select the muscles to skip — leave it empty to train everything.")
+            bodyMap(highlight: Array(avoid)).padding(.top, 52).padding(.bottom, 58)
+            chips(Self.avoidGroups, $avoidSelection)
         case .analysis:
             Image(systemName: "checkmark.circle.fill").font(.system(size: 48)).foregroundColor(DS.green).padding(.top, 40)
-            title("Analysis Complete", "The data is ready — the plan can be built.").padding(.top, -8)
+            title("Analysis Complete", "The data is ready — the plan can be built.").padding(.top, -8).padding(.horizontal, 50)
             DSSection {
                 ForEach(Array([("square.stack.3d.up.fill", "Reviewing your goals"), ("text.alignleft", "Checking your activity level"), ("fork.knife", "Optimizing the load"), ("figure.run", "Balancing the muscle groups"), ("arrow.up.right", "Calculating your ideal progress")].enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 12) {
@@ -364,7 +457,28 @@ struct OnboardingView: View {
             planContent
         }
     }
-    
+
+    private static let planWeekdays = [("Monday", "Mon"), ("Wednesday", "Wed"), ("Friday", "Fri")]
+
+    private func planTile(_ systemImage: String, _ value: String, _ caption: String) -> some View {
+        VStack(spacing: 2) {
+            Image(systemName: systemImage).font(.footnote).foregroundColor(DS.sub).padding(.bottom, 2)
+            Text(value).font(.subheadline.weight(.semibold)).foregroundColor(DS.ink).lineLimit(1).minimumScaleFactor(0.7)
+            Text(caption.localized).font(.caption2).foregroundColor(DS.sub).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(DS.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    /// "40–50 min", from the shortest and the longest routine
+    private func durationRange(_ routines: [WorkoutRoutine]) -> String {
+        let minutes = routines.map { Int(WorkoutEstimate.duration(sets: $0.numberOfSets) / 60) }
+        guard let low = minutes.min(), let high = minutes.max() else { return "—" }
+        let roundedLow = low / 5 * 5, roundedHigh = (high + 4) / 5 * 5
+        return (roundedLow == roundedHigh ? "\(roundedLow)" : "\(roundedLow)–\(roundedHigh)") + " " + "min".localized
+    }
+
     @ViewBuilder
     private var planContent: some View {
         title("Your Plan Is Ready", "Review your preferences, schedule and workouts.")
@@ -372,23 +486,23 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Your Preferences").font(.title2.weight(.semibold)).foregroundColor(DS.ink).padding(.horizontal, 12)
                 VStack(alignment: .leading, spacing: 4) {
-                    bodyMap(highlight: target.isEmpty ? Self.selectableMuscles.filter { !avoid.contains($0) } : Array(target))
+                    bodyMap(highlight: target.isEmpty ? Self.allMuscles.filter { !avoid.contains($0) } : Array(target))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                     Text("Focus Areas").font(.footnote).foregroundColor(DS.faint)
-                    Text(target.isEmpty ? "Full Body".localized : target.map { $0.displayName }.sorted().joined(separator: ", ")).font(.body).foregroundColor(DS.ink)
+                    Text(target.isEmpty ? "Full Body".localized : targetSelection.map { $0.title.localized }.sorted().joined(separator: ", ")).font(.body).foregroundColor(DS.ink)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(DS.bg, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .dsCard(padding: EdgeInsets(top: 16, leading: 4, bottom: 4, trailing: 4), radius: 28)
-            
+
             if let plan = createdPlan {
                 let routines = plan.workoutRoutines?.array as? [WorkoutRoutine] ?? []
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("Generated Plan").font(.caption2.weight(.bold)).textCase(.uppercase).foregroundColor(DS.sub)
+                        Text("Generated Plan").font(.caption2.weight(.bold)).textCase(.uppercase).foregroundColor(DS.ink)
                         Spacer()
                         Text(Plural.workouts(routines.count)).font(.caption).foregroundColor(DS.sub)
                     }
@@ -408,13 +522,37 @@ struct OnboardingView: View {
                                     .frame(maxWidth: .infinity)
                             }
                         }
+                        DSDivider().padding(.horizontal, -12)
+                        HStack(spacing: 6) {
+                            planTile("calendar", String(format: "%lld weeks".localized, 8), "duration")
+                            planTile("clock", durationRange(routines), "per workout")
+                            planTile(place == .gym ? "dumbbell" : "house", place.shortTitle.localized, "place")
+                        }
                     }
                     .padding(12)
                     .background(DS.bg, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(DS.line))
+
+                    DSSegmented(items: (0..<4).map { ($0, String(format: "Week %lld".localized, $0 + 1)) }, selection: $week)
+                        .padding(.top, 6)
+                    VStack(spacing: 0) {
+                        ForEach(Array(zip(Self.planWeekdays, routines).enumerated()), id: \.offset) { index, row in
+                            if index > 0 { DSDivider() }
+                            HStack {
+                                Text(row.0.0.localized).font(.footnote).foregroundColor(DS.sub)
+                                Spacer()
+                                Text(row.1.displayTitle).font(.footnote.weight(.semibold)).foregroundColor(DS.ink)
+                            }
+                            .padding(.horizontal, 12)
+                            .frame(height: 44)
+                        }
+                    }
+                    .background(DS.bg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(DS.line))
+                    Text("The cycle repeats every week.").font(.caption).foregroundColor(DS.sub).padding(.leading, 2)
                 }
                 .dsCard(padding: EdgeInsets(top: 16, leading: 14, bottom: 16, trailing: 14), radius: 28)
-                
+
                 Text("Workouts in the Plan").font(.title3.weight(.semibold)).foregroundColor(DS.ink).padding(.top, 12).padding(.leading, 2)
                 ForEach(Array(routines.enumerated()), id: \.offset) { index, routine in
                     HStack(spacing: 12) {
@@ -436,27 +574,31 @@ struct OnboardingView: View {
         .padding(.horizontal, 16)
         .padding(.top, 16)
     }
-    
+
+    private func summaryLabel(_ title: String, _ value: String) -> some View {
+        HStack(spacing: 10) {
+            Text(title.localized).font(.callout).foregroundColor(DS.ink)
+            Spacer()
+            Text(value).font(.callout).foregroundColor(DS.sub).lineLimit(1)
+            DSChevron()
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 49.7)
+        .contentShape(Rectangle())
+    }
+
     private func summaryRow(_ title: String, _ value: String, _ step: Step) -> some View {
         Button {
             self.editingFromSummary = true
             self.step = step
         } label: {
-            HStack(spacing: 10) {
-                Text(title.localized).font(.callout).foregroundColor(DS.ink)
-                Spacer()
-                Text(value).font(.callout).foregroundColor(DS.sub).lineLimit(1)
-                DSChevron()
-            }
-            .padding(.horizontal, 16)
-            .frame(height: 49.7)
-            .contentShape(Rectangle())
+            summaryLabel(title, value)
         }
         .buttonStyle(.plain)
     }
-    
+
     private func next() {
-        if editingFromSummary, step.rawValue < Step.summary.rawValue {
+        if editingFromSummary, step != .summary {
             // a value was changed from the summary, go straight back to it
             editingFromSummary = false
             if step == .weight, !didChooseTargetWeight { targetWeight = weight }
@@ -467,11 +609,9 @@ struct OnboardingView: View {
         case .weight:
             if !didChooseTargetWeight { targetWeight = weight }
             step = .targetWeight
-        case .summary:
-            step = .analysis
         case .analysis:
             saveProfile()
-            let plan = PlanGenerator.createPlan(context: managedObjectContext, exercises: exerciseStore.shownExercises, goal: goal, avoid: avoid, target: target)
+            let plan = PlanGenerator.createPlan(context: managedObjectContext, exercises: exerciseStore.shownExercises, goal: goal, avoid: avoid, target: target, experience: experience)
             // Monday, Wednesday, Friday
             for (routine, weekday) in zip(plan.workoutRoutines?.array as? [WorkoutRoutine] ?? [], [2, 4, 6]) { routine.weekdayValues = [weekday] }
             createdPlan = plan
@@ -483,19 +623,21 @@ struct OnboardingView: View {
             step = Step(rawValue: step.rawValue + 1) ?? .plan
         }
     }
-    
+
     private func saveProfile() {
         var profile = ProfileStore.shared.profile
         profile.goal = goal
         profile.sex = sex
         profile.birthDate = birthDate
         profile.height = Double(height)
+        profile.experience = experience
+        profile.place = place
         let kg = WeightUnit.convert(weight: Double(weight), from: weightUnit, to: .metric)
         profile.targetWeight = WeightUnit.convert(weight: Double(targetWeight), from: weightUnit, to: .metric)
         profile.weights.append(.init(date: Date(), weight: kg))
         ProfileStore.shared.profile = profile
     }
-    
+
     private var buttonTitle: String {
         switch step {
         case .summary: return "Looks Good, Continue"
@@ -503,35 +645,64 @@ struct OnboardingView: View {
         default: return "Continue"
         }
     }
-    
-    var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                GeometryReader { geometry in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(DS.chip)
-                        Capsule().fill(DS.accent).frame(width: geometry.size.width * Double(step.rawValue + 1) / Double(Step.allCases.count))
+
+    private var isButtonEnabled: Bool {
+        switch step {
+        case .goal: return goal != nil
+        case .targetMuscles: return !targetSelection.isEmpty
+        default: return true
+        }
+    }
+
+    private var progress: Double {
+        Double(step.rawValue + 1) / Double(Step.allCases.count)
+    }
+
+    private func progressBar(width: CGFloat) -> some View {
+        ZStack(alignment: .leading) {
+            Capsule().fill(DS.chip)
+            Capsule().fill(DS.accent).frame(width: width * progress)
+        }
+        .frame(width: width, height: 4)
+    }
+
+    private var topBar: some View {
+        ZStack {
+            if !isWideStyle {
+                progressBar(width: 80)
+            }
+            HStack(spacing: 8) {
+                if step != .goal {
+                    DSCircleButton(systemImage: "chevron.left") {
+                        self.editingFromSummary = false
+                        self.step = Step(rawValue: self.step.rawValue - 1) ?? .goal
                     }
                 }
-                .frame(width: 110, height: 4)
-                HStack {
-                    if step != .goal && step != .plan {
-                        DSCircleButton(systemImage: "chevron.left") { self.step = Step(rawValue: self.step.rawValue - 1) ?? .goal }
+                if isWideStyle {
+                    progressBar(width: 134).padding(.leading, step == .goal ? 48 : 0)
+                }
+                Spacer()
+                if isWideStyle {
+                    Button { self.onFinish() } label: {
+                        Text("Skip").font(.callout).foregroundColor(DS.ink)
+                            .padding(.horizontal, 14).frame(height: 44)
+                            .background(DS.card, in: Capsule())
                     }
-                    Spacer()
-                    if step != .plan && step != .analysis {
-                        Button { self.onFinish() } label: {
-                            Text("Skip").font(.callout).foregroundColor(DS.ink)
-                                .padding(.horizontal, 14).frame(height: 44)
-                                .background(DS.card, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
-            .frame(height: 52)
-            
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 52)
+        .padding(.top, isWideStyle ? 0 : -5)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if step != .plan {
+                topBar
+            }
+
             ScrollView {
                 VStack(spacing: 0) {
                     content
@@ -540,10 +711,21 @@ struct OnboardingView: View {
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(.basedOnSize)
-            
-            DSPrimaryButton(title: buttonTitle.localized, isEnabled: !(step == .goal && goal == nil), action: next)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 8)
+            .dsStatusBarCover()
+
+            Button(action: next) {
+                Text(buttonTitle.localized)
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundColor(isButtonEnabled ? DS.onAccent : DS.faint)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: isWideStyle ? 50 : 67)
+                    .background(isButtonEnabled ? DS.accent : DS.chip, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(!isButtonEnabled)
+            .padding(.horizontal, isWideStyle ? 24 : 16)
+            .padding(.bottom, 8)
         }
         .background(alignment: .top) {
             if step == .analysis {

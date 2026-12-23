@@ -59,7 +59,8 @@ struct HomeView: View {
     @State private var showWorkout = false
     @State private var showGoalEditor = false
     
-    private var calendar: Calendar { Calendar.current }
+    @AppStorage(AppCalendar.firstWeekdayKey) private var firstWeekday = 0 // redraws the week when it changes
+    private var calendar: Calendar { AppCalendar.current }
     
     private var routines: [WorkoutRoutine] {
         workoutPlans.flatMap { $0.workoutRoutines?.array as? [WorkoutRoutine] ?? [] }

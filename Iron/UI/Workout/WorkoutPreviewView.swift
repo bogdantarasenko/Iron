@@ -53,6 +53,135 @@ struct MuscleRing: View {
     }
 }
 
+/// A warm-up exercise without sets, it is only ticked off.
+struct WarmUp: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let systemImage: String
+    let muscles: Set<Muscle>
+    
+    static let minutes = 5
+    static var kcal: Int { WorkoutEstimate.kcal(duration: TimeInterval(minutes * 60)) }
+    static var caption: String { "\(minutes) " + "min".localized + "  •  \(kcal) " + "kcal".localized }
+    
+    static let all = [
+        WarmUp(id: "legs", title: "Leg Joint Warm-Up", systemImage: "figure.strengthtraining.functional", muscles: [.quadriceps, .hamstring, .gluteal, .calves]),
+        WarmUp(id: "shoulders", title: "Shoulder Warm-Up", systemImage: "figure.arms.open", muscles: [.deltoids, .trapezius]),
+        WarmUp(id: "upper", title: "Upper Body Warm-Up", systemImage: "figure.flexibility", muscles: [.chest, .upperBack, .biceps, .triceps]),
+        WarmUp(id: "core", title: "Core Warm-Up", systemImage: "figure.core.training", muscles: [.abs, .obliques, .lowerBack]),
+        WarmUp(id: "cardio", title: "Light Cardio", systemImage: "figure.run", muscles: []),
+        WarmUp(id: "wrists", title: "Wrist and Elbow Warm-Up", systemImage: "hand.raised", muscles: []),
+    ]
+}
+
+/// The warm-up exercises of the routines and which of them are done in a workout. Kept in the user defaults.
+final class WarmUpStore: ObservableObject {
+    static let shared = WarmUpStore()
+    
+    private let defaults = UserDefaults.standard
+    
+    private func key(_ routine: WorkoutRoutine) -> String { "warmUps." + (routine.uuid?.uuidString ?? "") }
+    
+    /// the chosen warm-ups, or the ones that fit the muscles of the routine
+    func warmUps(for routine: WorkoutRoutine, exercises: [Exercise]) -> [WarmUp] {
+        if let ids = defaults.stringArray(forKey: key(routine)) {
+            return ids.compactMap { id in WarmUp.all.first { $0.id == id } }
+        }
+        let muscles = Set(routine.muscles(in: exercises).map { $0.muscle })
+        let fitting = WarmUp.all.filter { !$0.muscles.isDisjoint(with: muscles) }
+        return Array((fitting.isEmpty ? Array(WarmUp.all.prefix(3)) : fitting).prefix(3))
+    }
+    
+    func set(_ warmUps: [WarmUp], for routine: WorkoutRoutine) {
+        objectWillChange.send()
+        defaults.set(warmUps.map { $0.id }, forKey: key(routine))
+    }
+    
+    private func doneKey(_ workout: Workout) -> String { "warmUpsDone." + (workout.uuid?.uuidString ?? "") }
+    
+    func done(in workout: Workout) -> Set<String> {
+        Set(defaults.stringArray(forKey: doneKey(workout)) ?? [])
+    }
+    
+    func toggle(_ warmUp: WarmUp, in workout: Workout) {
+        objectWillChange.send()
+        var done = self.done(in: workout)
+        if done.contains(warmUp.id) { done.remove(warmUp.id) } else { done.insert(warmUp.id) }
+        defaults.set(Array(done), forKey: doneKey(workout))
+    }
+}
+
+struct WarmUpThumbnail: View {
+    let warmUp: WarmUp
+    var size: CGFloat = 40
+    
+    var body: some View {
+        Image(systemName: warmUp.systemImage)
+            .font(.system(size: size * 0.5))
+            .foregroundColor(DS.onAccent)
+            .frame(width: size, height: size)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: size / 4, style: .continuous))
+    }
+}
+
+/// The warm-up switch of a routine with the list of the warm-up exercises.
+struct WarmUpCard: View {
+    @Environment(\.managedObjectContext) var managedObjectContext
+    @EnvironmentObject var exerciseStore: ExerciseStore
+    @ObservedObject private var store = WarmUpStore.shared
+    
+    @ObservedObject var workoutRoutine: WorkoutRoutine
+    var editable = false
+    
+    var body: some View {
+        let warmUps = store.warmUps(for: workoutRoutine, exercises: exerciseStore.exercises)
+        VStack(alignment: .leading, spacing: 16) {
+            Toggle(isOn: Binding(get: { workoutRoutine.includesWarmUp }, set: {
+                workoutRoutine.includesWarmUp = $0
+                managedObjectContext.saveOrCrash()
+            })) {
+                Text("Warm-Up").font(.title3.weight(.semibold)).foregroundColor(DS.ink)
+            }
+            if workoutRoutine.includesWarmUp {
+                ForEach(warmUps) { warmUp in
+                    HStack(spacing: 12) {
+                        WarmUpThumbnail(warmUp: warmUp, size: 48)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(warmUp.title.localized).font(.headline).foregroundColor(DS.ink).lineLimit(1)
+                            Text(WarmUp.caption).font(.caption).foregroundColor(DS.sub)
+                        }
+                        Spacer(minLength: 0)
+                        Menu {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                store.set(warmUps.filter { $0 != warmUp }, for: workoutRoutine)
+                            }
+                        } label: {
+                            DSDot { Image(systemName: "ellipsis").font(.footnote).foregroundColor(DS.sub) }
+                        }
+                    }
+                }
+                let remaining = WarmUp.all.filter { !warmUps.contains($0) }
+                if editable, !remaining.isEmpty {
+                    DSDivider()
+                    Menu {
+                        ForEach(remaining) { warmUp in
+                            Button(warmUp.title.localized) { store.set(warmUps + [warmUp], for: workoutRoutine) }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus").font(.footnote.weight(.semibold))
+                            Text("Add a Warm-Up Exercise").font(.subheadline)
+                        }
+                        .foregroundColor(DS.ink)
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+        }
+        .dsCard(padding: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14))
+    }
+}
+
 /// What a routine consists of, shown before the workout is started.
 struct WorkoutPreviewView: View {
     @Environment(\.dismiss) private var dismiss
@@ -138,18 +267,7 @@ struct WorkoutPreviewView: View {
                         .padding(.bottom, 16)
                     }
                     
-                    VStack(alignment: .leading, spacing: 6) {
-                        Toggle(isOn: Binding(get: { workoutRoutine.includesWarmUp }, set: {
-                            workoutRoutine.includesWarmUp = $0
-                            managedObjectContext.saveOrCrash()
-                        })) {
-                            Text("Warm-Up").font(.title3.weight(.semibold)).foregroundColor(DS.ink)
-                        }
-                        Text("Warm-up set before every exercise")
-                            .font(.caption)
-                            .foregroundColor(DS.sub)
-                    }
-                    .dsCard(padding: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14))
+                    WarmUpCard(workoutRoutine: workoutRoutine)
                     
                     Text(Plural.exercises(workoutRoutine.routineExercises.count))
                         .font(.headline)
@@ -179,6 +297,7 @@ struct WorkoutPreviewView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 8)
         }
+        .dsAttribution()
         .dsScreen()
         .toolbar(.hidden, for: .tabBar)
         .sheet(isPresented: $showEditor) {

@@ -59,7 +59,7 @@ struct WorkoutRoutineView: View {
     
     /// the weekdays starting with the first day of the week of the user
     private var orderedWeekdays: [Int] {
-        let first = Calendar.current.firstWeekday
+        let first = AppCalendar.current.firstWeekday
         return (0..<7).map { (first - 1 + $0) % 7 + 1 }
     }
     
@@ -257,7 +257,7 @@ struct WorkoutRoutineView: View {
                                     self.workoutRoutine.weekdayValues = weekdays
                                     self.managedObjectContext.saveOrCrash()
                                 } label: {
-                                    Text(Calendar.current.veryShortStandaloneWeekdaySymbols[weekday - 1])
+                                    Text(verbatim: ["S", "M", "T", "W", "T", "F", "S"][weekday - 1]) // the designs use the Latin initials
                                         .font(isOn ? .callout.weight(.semibold) : .callout)
                                         .foregroundColor(isOn ? DS.onAccent : DS.ink)
                                         .frame(width: 44, height: 44)
@@ -277,22 +277,18 @@ struct WorkoutRoutineView: View {
                         ("Volume", volume > 0 ? WeightUnit.format(weight: volume, from: .metric, to: settingsStore.weightUnit) : "—"),
                     ])
                     
-                    VStack(alignment: .leading, spacing: 6) {
-                        Toggle(isOn: Binding(get: { self.workoutRoutine.includesWarmUp }, set: {
-                            self.workoutRoutine.includesWarmUp = $0
-                            self.managedObjectContext.saveOrCrash()
-                        })) {
-                            Text("Warm-Up").font(.title3.weight(.semibold)).foregroundColor(DS.ink)
-                        }
-                        Text("Warm-up set before every exercise").font(.caption).foregroundColor(DS.sub)
-                    }
-                    .dsCard(padding: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14))
+                    WarmUpCard(workoutRoutine: workoutRoutine, editable: true)
                     
                     ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                         if group.count > 1 {
                             HStack(spacing: 6) {
                                 ZStack {
-                                    DS.accent.frame(width: 1.5)
+                                    // the line runs between the first set of the first and the last set of the last exercise, with a dot at each end
+                                    VStack(spacing: 0) {
+                                        Circle().fill(DS.accent).frame(width: 5, height: 5)
+                                        DS.accent.frame(width: 1.5)
+                                        Circle().fill(DS.accent).frame(width: 5, height: 5)
+                                    }
                                     Text("Superset")
                                         .font(.caption2.weight(.bold)).textCase(.uppercase).foregroundColor(DS.onAccent)
                                         .padding(.horizontal, 8).padding(.vertical, 2)
@@ -301,7 +297,8 @@ struct WorkoutRoutineView: View {
                                         .rotationEffect(.degrees(-90))
                                 }
                                 .frame(width: 14)
-                                .padding(.vertical, 24)
+                                .padding(.top, 76)
+                                .padding(.bottom, 70)
                                 VStack(spacing: 10) {
                                     ForEach(group) { exerciseCard($0) }
                                 }
@@ -322,6 +319,7 @@ struct WorkoutRoutineView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 8)
         }
+        .dsAttribution()
         .dsScreen()
         .sheet(isPresented: $showExerciseSelector) { self.exerciseSelectorSheet }
         .sheet(item: $editedExercise) { routineExercise in

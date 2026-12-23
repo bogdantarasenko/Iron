@@ -288,6 +288,57 @@ struct CurrentWorkoutView: View {
         workoutExercises.first { !($0.isCompleted ?? false) }
     }
     
+    @ObservedObject private var warmUpStore = WarmUpStore.shared
+    
+    /// the warm-up exercises of the routine, they are ticked off before the first exercise
+    private var warmUps: [WarmUp] {
+        guard let routine = workout.workoutRoutine, routine.includesWarmUp else { return [] }
+        return warmUpStore.warmUps(for: routine, exercises: exerciseStore.exercises)
+    }
+    
+    private var currentWarmUp: WarmUp? {
+        let done = warmUpStore.done(in: workout)
+        return warmUps.first { !done.contains($0.id) }
+    }
+    
+    private func nowTag() -> some View {
+        Text("Now")
+            .font(.caption2.weight(.bold))
+            .textCase(.uppercase)
+            .foregroundColor(DS.onAccent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(DS.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .fixedSize()
+            .rotationEffect(.degrees(-90))
+            .frame(width: 18, height: 60)
+    }
+    
+    private func warmUpCard(_ warmUp: WarmUp) -> some View {
+        let isDone = warmUpStore.done(in: workout).contains(warmUp.id)
+        return Button { warmUpStore.toggle(warmUp, in: workout) } label: {
+            HStack(spacing: 6) {
+                if warmUp == currentWarmUp { nowTag() }
+                HStack(spacing: 12) {
+                    WarmUpThumbnail(warmUp: warmUp, size: 48)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(warmUp.title.localized).font(.headline).foregroundColor(isDone ? DS.sub : DS.ink).lineLimit(1)
+                        Text(WarmUp.caption).font(.caption).foregroundColor(DS.sub)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(isDone ? DS.onAccent : .clear)
+                        .frame(width: 22, height: 22)
+                        .background(isDone ? DS.accent : DS.chip, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+                .padding(EdgeInsets(top: 9, leading: 10, bottom: 9, trailing: 14))
+                .background(DS.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
+        }
+        .buttonStyle(.plain)
+    }
+    
     private func exerciseCard(_ workoutExercise: WorkoutExercise) -> some View {
         let exercise = workoutExercise.exercise(in: exerciseStore.exercises)
         let totalSets = workoutExercise.workoutSets?.count ?? 0
@@ -301,17 +352,8 @@ struct CurrentWorkoutView: View {
         if isInSuperset(workoutExercise) { subtitle = "Superset".localized + "  •  " + subtitle }
         
         return HStack(spacing: 6) {
-            if workoutExercise == currentExercise {
-                Text("Now")
-                    .font(.caption2.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundColor(DS.onAccent)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(DS.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .fixedSize()
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: 18, height: 60)
+            if workoutExercise == currentExercise, currentWarmUp == nil {
+                nowTag()
             }
             DSExerciseRow(exercise: exercise, subtitle: subtitle) {
                 if isCompleted {
@@ -360,6 +402,10 @@ struct CurrentWorkoutView: View {
                 .padding(.horizontal, 8)
                 
                 List {
+                    ForEach(warmUps) { warmUp in
+                        warmUpCard(warmUp)
+                            .dsListRow(bottom: 12)
+                    }
                     ForEach(workoutExercises) { workoutExercise in
                         exerciseCard(workoutExercise)
                             .dsListRow(bottom: 12)
@@ -423,6 +469,7 @@ struct CurrentWorkoutView: View {
                     .frame(height: 440)
                     .ignoresSafeArea()
             }
+            .dsAttribution()
             .dsScreen()
             .confirmationDialog("This cannot be undone.", isPresented: $showingCancelActionSheet, titleVisibility: .visible) {
                 Button("Discard Workout", role: .destructive) {

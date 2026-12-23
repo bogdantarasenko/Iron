@@ -112,7 +112,7 @@ class NotificationManager: NSObject {
             
             let content = UNMutableNotificationContent()
             content.title = "Your workout was started".localized
-            content.body = "Open GPTTrainer to launch the Apple Watch companion.".localized
+            content.body = "Open GPTrainer to launch the Apple Watch companion.".localized
             if #available(iOS 15.0, *) {
                 content.interruptionLevel = .timeSensitive
             }

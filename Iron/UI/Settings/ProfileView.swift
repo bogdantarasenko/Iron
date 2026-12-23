@@ -28,6 +28,23 @@ struct Profile: Codable {
         }
     }
     
+    enum Experience: String, Codable, CaseIterable {
+        case beginner, intermediate, advanced
+        var title: String {
+            switch self {
+            case .beginner: return "Beginner"
+            case .intermediate: return "Intermediate"
+            case .advanced: return "Advanced"
+            }
+        }
+    }
+    
+    enum Place: String, Codable, CaseIterable {
+        case gym, home
+        var title: String { self == .gym ? "Gym" : "At Home" }
+        var shortTitle: String { self == .gym ? "Gym Floor" : "At Home" }
+    }
+    
     struct WeightEntry: Codable, Identifiable {
         var id = UUID()
         var date: Date
@@ -64,6 +81,8 @@ struct Profile: Codable {
     var height: Double? // cm
     var goal: Goal?
     var targetWeight: Double? // kg
+    var experience: Experience?
+    var place: Place?
     var limitations = ""
     var weights = [WeightEntry]()
     var measurements = [Measurement]()
@@ -131,6 +150,13 @@ struct ProfileView: View {
     
     private var weightUnit: WeightUnit { settingsStore.weightUnit }
     
+    /// body weight with at most one fraction digit, the entries can come from the other unit
+    private func format(weight: Double) -> String {
+        let formatter = weightUnit.formatter
+        formatter.numberFormatter.maximumFractionDigits = 1
+        return formatter.string(from: Measurement(value: weight, unit: UnitMass.kilograms).converted(to: weightUnit.unit))
+    }
+    
     private func emptyCard(_ text: String) -> some View {
         Text(text.localized)
             .font(.callout)
@@ -162,7 +188,7 @@ struct ProfileView: View {
             DSSection {
                 ForEach(weights) { entry in
                     DSRow(title: entry.date.formatted(date: .abbreviated, time: .omitted), titleFont: .callout) {
-                        Text(WeightUnit.format(weight: entry.weight, from: .metric, to: weightUnit)).font(.callout).foregroundColor(DS.sub)
+                        Text(format(weight: entry.weight)).font(.callout).foregroundColor(DS.sub)
                     }
                     .contextMenu {
                         Button("Delete", systemImage: "trash", role: .destructive) {
@@ -430,9 +456,13 @@ struct PersonalDataView: View {
         Text(text.localized).font(.subheadline).foregroundColor(DS.sub)
     }
     
+    private func fieldLabel(_ text: String) -> some View {
+        label(text).lineLimit(1).fixedSize()
+    }
+    
     private func field<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(spacing: 8) {
-            label(title)
+            fieldLabel(title)
             Spacer(minLength: 8)
             content()
             DSChevron()
@@ -472,7 +502,7 @@ struct PersonalDataView: View {
                     }
                     DSSection(title: "Body and Goals".localized) {
                         field("Height") {
-                            TextField("Not Set".localized, value: $store.profile.height, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            TextField("Not Set".localized, value: $store.profile.height, format: .number.precision(.fractionLength(0...1))).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                             Text(MeasurementFormatter().string(from: UnitLength.centimeters))
                         }
                         Menu {
@@ -484,7 +514,7 @@ struct PersonalDataView: View {
                         }
                         .buttonStyle(.plain)
                         field("Target Weight") {
-                            TextField("Not Set".localized, value: targetWeight, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            TextField("Not Set".localized, value: targetWeight, format: .number.precision(.fractionLength(0...1))).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                             Text(MeasurementFormatter().string(from: settingsStore.weightUnit.unit))
                         }
                         field("Health Limitations") {

@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>GPTTrainer</string>
+	<string>GPTrainer</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -53,9 +53,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>GPTTrainer can display your bodyweight next to the sets of a previous workout.</string>
+	<string>GPTrainer can display your bodyweight next to the sets of a previous workout.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>GPTTrainer can save your finished workouts to Apple Health.</string>
+	<string>GPTrainer can save your finished workouts to Apple Health.</string>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.com.kabouzeid.Iron</key>

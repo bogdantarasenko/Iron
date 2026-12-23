@@ -60,6 +60,25 @@ extension View {
         }
     }
     
+    /// The notice the exercise media has to be shown with, below the bottom button.
+    func dsAttribution() -> some View {
+        self.overlay(alignment: .bottom) {
+            // nothing scrolls through the area below the bottom button
+            DS.bg.ignoresSafeArea(edges: .bottom).frame(height: 0)
+        }
+        .overlay {
+            VStack {
+                Spacer()
+                Text(verbatim: ExerciseMedia.attribution)
+                    .font(.system(size: 8))
+                    .foregroundColor(DS.faint)
+                    .padding(.bottom, 8)
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
+    }
+    
     /// Rows of a `List` that draw their own background.
     func dsListRow(top: CGFloat = 0, bottom: CGFloat = 8) -> some View {
         self
@@ -368,6 +387,33 @@ enum Plural {
     static func years(_ n: Int) -> String { form(n, "год", "года", "лет", "year") }
     /// "5 подх."
     static func setsShort(_ n: Int) -> String { Bundle.main.preferredLocalizations.first == "ru" ? "\(n) подх." : sets(n) }
+}
+
+/// The calendar of the user with the first day of the week from the settings.
+enum AppCalendar {
+    static let firstWeekdayKey = "firstWeekday"
+    
+    static var current: Calendar {
+        var calendar = Calendar.current
+        let firstWeekday = UserDefaults.standard.integer(forKey: firstWeekdayKey) // 0 = the system setting
+        if (1...7).contains(firstWeekday) { calendar.firstWeekday = firstWeekday }
+        return calendar
+    }
+}
+
+/// The rest timer settings that are not part of the `SettingsStore`.
+enum RestSettings {
+    static let autoStartKey = "autoStartRestTimer"
+    static let betweenExercisesKey = "restBetweenExercises"
+    static let defaultBetweenExercises: TimeInterval = 180
+    
+    static var autoStart: Bool {
+        UserDefaults.standard.object(forKey: autoStartKey) as? Bool ?? true
+    }
+    
+    static var betweenExercises: TimeInterval {
+        UserDefaults.standard.object(forKey: betweenExercisesKey) as? TimeInterval ?? defaultBetweenExercises
+    }
 }
 
 /// Rough estimates the designs show next to the real numbers.
