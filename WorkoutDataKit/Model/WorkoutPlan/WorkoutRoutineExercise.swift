@@ -70,6 +70,7 @@ public class WorkoutRoutineExercise: NSManagedObject, Codable {
         case exerciseUuid
         case exerciseName
         case comment
+        case supersetWithNext
         case sets
     }
     
@@ -86,6 +87,7 @@ public class WorkoutRoutineExercise: NSManagedObject, Codable {
         uuid = try container.decodeIfPresent(UUID.self, forKey: .uuid) ?? UUID() // make sure we always have an UUID
         exerciseUuid = try container.decodeIfPresent(UUID.self, forKey: .exerciseUuid)
         comment = try container.decodeIfPresent(String.self, forKey: .comment)
+        supersetWithNext = try container.decodeIfPresent(Bool.self, forKey: .supersetWithNext) ?? false
         workoutRoutineSets = NSOrderedSet(array: try container.decodeIfPresent([WorkoutRoutineSet].self, forKey: .sets) ?? [])
     }
     
@@ -94,6 +96,9 @@ public class WorkoutRoutineExercise: NSManagedObject, Codable {
         try container.encode(uuid ?? UUID(), forKey: .uuid)
         try container.encodeIfPresent(exerciseUuid, forKey: .exerciseUuid)
         try container.encodeIfPresent(comment, forKey: .comment)
+        if supersetWithNext {
+            try container.encode(true, forKey: .supersetWithNext)
+        }
         try container.encodeIfPresent(workoutRoutineSets?.array.compactMap { $0 as? WorkoutRoutineSet }, forKey: .sets)
         
         if let exercisesKey = CodingUserInfoKey.exercisesKey,

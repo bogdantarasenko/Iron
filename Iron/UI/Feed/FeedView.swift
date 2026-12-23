@@ -51,6 +51,12 @@ struct FeedView : View {
                 }
                 
                 Section {
+                    WorkoutGoalCell()
+                }
+                
+                MuscleOverview()
+                
+                Section {
                     ActivityWorkoutsPerWeekCell()
                 }
                 
@@ -76,7 +82,7 @@ struct FeedView : View {
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle(Text("Feed"))
+            .navigationTitle(Text("My Workouts"))
             .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(item: $selectedWorkout) { workout in
                 WorkoutDetailView(workout: workout)

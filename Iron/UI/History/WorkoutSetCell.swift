@@ -26,19 +26,6 @@ struct WorkoutSetCell: View {
         case disabled
     }
     
-    private func titleView(isPlaceholder: Bool, colorMode: ColorMode) -> some View {
-        HStack {
-            if isPlaceholder {
-                Text("Set")
-                    .foregroundColor(.secondary)
-            } else {
-                Text(workoutSet.displayTitle(weightUnit: settingsStore.weightUnit))
-                    .font(Font.body.monospacedDigit())
-                    .foregroundColor(colorMode == .disabled ? .secondary : .primary)
-            }
-        }
-    }
-    
     /// the programmed weight (placeholders only) and the target repetitions / seconds
     private var targetString: String? {
         var components = [String]()
@@ -61,75 +48,112 @@ struct WorkoutSetCell: View {
         return formatter
     }()
     
-    var body: some View {
-        HStack {
-            if showUpNextIndicator {
-                Image(systemName: "chevron.right.circle.fill")
-                    .foregroundColor(.accentColor)
-            } else if showCompleted && workoutSet.isCompleted {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(colorMode == .disabled ? .secondary : .green)
+    private var isTimeBased: Bool {
+        workoutSet.durationValue != nil
+    }
+    
+    private var weightString: String {
+        WeightUnit.format(weight: workoutSet.weightValue, from: .metric, to: settingsStore.weightUnit)
+    }
+    
+    private var amountString: String {
+        if let duration = workoutSet.durationValue {
+            return String(format: "%d:%02d", Int(duration) / 60, Int(duration) % 60)
+        }
+        return "\(workoutSet.repetitionsValue) " + "reps".localized
+    }
+    
+    private func chip(_ text: String) -> some View {
+        Text(text)
+            .font(Font.subheadline.monospacedDigit())
+            .foregroundColor(isPlaceholder ? Color(.tertiaryLabel) : colorMode == .disabled ? .secondary : .primary)
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color(.tertiarySystemFill), in: Capsule())
+    }
+    
+    private var indexCircle: some View {
+        Group {
+            if let tag = workoutSet.tagValue {
+                Text(tag.title.capitalized.localized.prefix(1).uppercased())
+                    .fontWeight(.semibold)
+                    .foregroundColor(tag.color)
+            } else {
+                Text("\(index)")
+                    .foregroundColor(.secondary)
             }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    titleView(isPlaceholder: isPlaceholder, colorMode: colorMode)
-                        .background(
-                            Group {
-                                if colorMode == .selected {
-                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                        .stroke(Color.accentColor)
-                                        .padding(-4)
-                                }
-                            }
-                        )
-                    
-                    if let interval = targetString {
-                        Group {
-                            if !isPlaceholder {
-                                Text("/")
-                            }
-                            
-                            Text("\(interval)")
+        }
+        .font(Font.subheadline.monospacedDigit())
+        .frame(width: 32, height: 32)
+        .background(Color(.tertiarySystemFill), in: Circle())
+    }
+    
+    @ViewBuilder
+    private var stateCircle: some View {
+        if showCompleted {
+            let isDone = workoutSet.isCompleted
+            Image(systemName: "checkmark")
+                .font(Font.footnote.weight(.semibold))
+                .foregroundColor(isDone || showUpNextIndicator ? .black : Color(.tertiaryLabel))
+                .frame(width: 32, height: 32)
+                .background(isDone ? Color.accentColor : showUpNextIndicator ? Color.accentColor.opacity(0.45) : Color(.tertiarySystemFill), in: Circle())
+        }
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                indexCircle
+                
+                HStack(spacing: 8) {
+                    if isPlaceholder {
+                        chip(targetString ?? "Set".localized)
+                    } else {
+                        if !isTimeBased || workoutSet.weightValue > 0 {
+                            chip(weightString)
+                            Text("×").foregroundColor(Color(.tertiaryLabel))
                         }
-                        .foregroundColor(Color(.tertiaryLabel))
+                        chip(amountString)
                     }
+                }
+                .padding(3)
+                .overlay(
+                    Capsule()
+                        .stroke(Color.accentColor, lineWidth: 1.5)
+                        .opacity(colorMode == .selected ? 1 : 0)
+                )
+                
+                if !isPlaceholder, let interval = targetString {
+                    Text("/ \(interval)")
+                        .font(.footnote)
+                        .foregroundColor(Color(.tertiaryLabel))
+                        .lineLimit(1)
                 }
                 
-                workoutSet.comment.map {
-                    Text($0.enquoted)
-                        .lineLimit(1)
-                        .font(Font.caption.italic())
-                        .foregroundColor(.secondary)
+                Spacer(minLength: 0)
+                
+                if let rpe = workoutSet.rpeValue {
+                    Text("RPE " + (Self.rpeFormatter.string(from: NSNumber(value: rpe)) ?? String(format: "%.1f", rpe)))
+                        .modifier(TagStyle())
                 }
+                
+                if workoutSet.isPersonalRecord ?? false {
+                    Image(systemName: "trophy.fill")
+                        .font(.footnote)
+                        .foregroundColor(colorMode == .disabled ? .secondary : .yellow)
+                }
+                
+                stateCircle
             }
             
-            Spacer()
-            
-            if let rpe = workoutSet.rpeValue {
-                Text("RPE " + (Self.rpeFormatter.string(from: NSNumber(value: rpe)) ?? String(format: "%.1f", rpe)))
-                    .modifier(TagStyle())
+            workoutSet.comment.map {
+                Text($0.enquoted)
+                    .lineLimit(1)
+                    .font(Font.caption.italic())
+                    .foregroundColor(.secondary)
+                    .padding(.leading, 40)
             }
-            
-            if workoutSet.isPersonalRecord ?? false {
-                // TODO: replace with a trophy symbol
-                Image(systemName: "star.circle.fill")
-                    .foregroundColor(colorMode == .disabled ? .secondary : .yellow)
-            }
-
-            Text("\(index)")
-                .font(Font.body.monospacedDigit())
-                .foregroundColor(workoutSet.tagValue != nil ? .clear : .secondary)
-                .background(
-                    Group {
-                        workoutSet.tagValue.map {
-                            Text($0.title.first!.uppercased())
-                                .fontWeight(.semibold)
-                                .foregroundColor($0.color)
-                                .fixedSize()
-                        }
-                    }
-                )
         }
     }
 }

@@ -21,6 +21,28 @@
         }
       }
     },
+    "%lld days left": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось дн.: %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld exercises": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Упражнений: %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%lld sets": {
       "localizations": {
         "ru": {
@@ -74,6 +96,17 @@
         }
       }
     },
+    "%lld years": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лет: %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "+10s": {
       "localizations": {
         "ru": {
@@ -84,6 +117,17 @@
         }
       }
     },
+    "+15s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+15 с"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "-10s": {
       "localizations": {
         "ru": {
@@ -93,6 +137,28 @@
           }
         }
       }
+    },
+    "-15s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−15 с"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "/%lld workouts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/%lld тренировок"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "3 Months": {
       "localizations": {
@@ -157,6 +223,17 @@
         }
       }
     },
+    "About You": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О вас"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Activity": {
       "localizations": {
         "ru": {
@@ -187,6 +264,28 @@
         }
       }
     },
+    "Add Measurements": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить замеры"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add Progress Photo": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить фото прогресса"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Add Routine": {
       "localizations": {
         "ru": {
@@ -207,6 +306,61 @@
         }
       }
     },
+    "Add Weight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить вес"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add front and side photos to compare the changes over time. The photos are only stored on this device.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавляйте фото спереди и сбоку, чтобы сравнивать изменения по датам. Фото хранятся только на этом устройстве."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add your first measurement to track your progress.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте первый замер, чтобы отслеживать прогресс."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add your first weight to track your progress.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте первый вес, чтобы отслеживать прогресс."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Adds a lighter warm-up set before the working sets of every exercise.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавляет лёгкий разминочный подход перед рабочими подходами каждого упражнения."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Adds missing workouts to Apple Health and removes workouts from Apple Health that are no longer present in Iron. This also updates workouts where the start or end time has been modified.": {
       "localizations": {
         "ru": {
@@ -216,6 +370,17 @@
           }
         }
       }
+    },
+    "Age": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возраст"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "All": {
       "localizations": {
@@ -247,6 +412,17 @@
         }
       }
     },
+    "An estimate: a muscle counts as recovered 72 hours after it was last trained.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка: мышца считается восстановленной через 72 часа после последней тренировки."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Apple Health": {
       "localizations": {
         "ru": {
@@ -276,6 +452,17 @@
           }
         }
       }
+    },
+    "Arm": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рука"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Arms": {
       "localizations": {
@@ -417,12 +604,34 @@
       },
       "extractionState": "manual"
     },
+    "Body and Goals": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тело и цели"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Bodyweight": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Свой вес"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Build Muscle": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Набрать мышцы"
           }
         }
       },
@@ -470,6 +679,28 @@
         }
       }
     },
+    "Change": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Check it and fix it if necessary.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте и при необходимости поправьте."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Chest": {
       "localizations": {
         "ru": {
@@ -501,6 +732,17 @@
         }
       }
     },
+    "Continue": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Could Not Create Backup": {
       "localizations": {
         "ru": {
@@ -531,6 +773,17 @@
         }
       }
     },
+    "Current Weight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущий вес"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Custom": {
       "localizations": {
         "ru": {
@@ -540,6 +793,17 @@
           }
         }
       }
+    },
+    "Date of Birth": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата рождения"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Default Rest Time": {
       "localizations": {
@@ -744,6 +1008,17 @@
       },
       "extractionState": "manual"
     },
+    "Every goal starts with the right plan.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Любая цель начинается с правильного плана."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Exercise": {
       "localizations": {
         "ru": {
@@ -754,32 +1029,22 @@
         }
       }
     },
+    "Exercise Animations by Gym visual": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анимации упражнений: Gym visual"
+          }
+        }
+      }
+    },
     "Exercise Info": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Об упражнении"
-          }
-        }
-      }
-    },
-    "Exercise Videos by MoveKit": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Видео упражнений: MoveKit"
-          }
-        }
-      }
-    },
-    "Exercise data by MoveKit (https://movekit.com), licensed under CC BY 4.0.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Данные об упражнениях: MoveKit (https://movekit.com), лицензия CC BY 4.0."
           }
         }
       }
@@ -825,6 +1090,17 @@
         }
       }
     },
+    "Female": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Женский"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Finish": {
       "localizations": {
         "ru": {
@@ -845,6 +1121,17 @@
         }
       }
     },
+    "Full Body · %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фулбади · %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "General": {
       "localizations": {
         "ru": {
@@ -854,6 +1141,28 @@
           }
         }
       }
+    },
+    "Get Stronger": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стать сильнее"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Get the Plan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получить план"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Glutes": {
       "localizations": {
@@ -866,12 +1175,45 @@
       },
       "extractionState": "manual"
     },
+    "Goal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Hamstrings": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Бицепс бедра"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Health Limitations": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ограничения по здоровью"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Height": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рост"
           }
         }
       },
@@ -897,6 +1239,17 @@
         }
       }
     },
+    "Hips": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бёдра"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "History": {
       "localizations": {
         "ru": {
@@ -907,12 +1260,45 @@
         }
       }
     },
+    "How Old Are You?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько вам лет?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How Tall Are You?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какой у вас рост?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Imperial (lb)": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Имперская (фунты)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Improve Body Composition": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Улучшить состав тела"
           }
         }
       },
@@ -992,6 +1378,28 @@
       },
       "extractionState": "manual"
     },
+    "Looks Good, Continue": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё верно, продолжить"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lose Weight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похудеть"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Lower Back": {
       "localizations": {
         "ru": {
@@ -1009,6 +1417,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Male": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мужской"
           }
         }
       },
@@ -1044,6 +1463,17 @@
         }
       }
     },
+    "Measurements": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замеры"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Medicine Ball": {
       "localizations": {
         "ru": {
@@ -1077,6 +1507,27 @@
       },
       "extractionState": "manual"
     },
+    "Muscle Map by Melih Colpan (MIT)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта мышц: Melih Colpan (MIT)"
+          }
+        }
+      }
+    },
+    "Muscle Recovery": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление мышц"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Muscles": {
       "localizations": {
         "ru": {
@@ -1086,6 +1537,61 @@
           }
         }
       }
+    },
+    "Muscles to Avoid": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мышцы, которых избегать"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Muscles trained in the last 14 days.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мышцы, которые вы тренировали за последние 14 дней."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "My Plan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мой план"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "My Workouts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мои тренировки"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "New Exercise": {
       "localizations": {
@@ -1127,6 +1633,17 @@
         }
       }
     },
+    "No Progress Photos Yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет фото прогресса"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "No Workouts": {
       "localizations": {
         "ru": {
@@ -1167,6 +1684,50 @@
         }
       }
     },
+    "None": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Normal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Норма"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Not Set": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не указано"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Obese": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожирение"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Obliques": {
       "localizations": {
         "ru": {
@@ -1198,12 +1759,12 @@
         }
       }
     },
-    "Open Iron to launch the Apple Watch companion.": {
+    "Open GPTTrainer to launch the Apple Watch companion.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откройте Iron, чтобы запустить компаньон на Apple Watch."
+            "value": "Откройте GPTTrainer, чтобы запустить компаньон на Apple Watch."
           }
         }
       },
@@ -1229,6 +1790,28 @@
         }
       }
     },
+    "Overview": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обзор"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Overweight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избыточный вес"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Per Side": {
       "localizations": {
         "ru": {
@@ -1238,6 +1821,28 @@
           }
         }
       }
+    },
+    "Personal Data": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личные данные"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photos": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Pin Chart": {
       "localizations": {
@@ -1249,6 +1854,17 @@
         }
       }
     },
+    "Planned for Today": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня по плану"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Plate Calculator": {
       "localizations": {
         "ru": {
@@ -1258,6 +1874,17 @@
           }
         }
       }
+    },
+    "Plates": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блины"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Primary": {
       "localizations": {
@@ -1278,6 +1905,17 @@
           }
         }
       }
+    },
+    "Profile": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Quadriceps": {
       "localizations": {
@@ -1300,12 +1938,12 @@
         }
       }
     },
-    "Rate Iron": {
+    "Rate GPTTrainer": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оценить Iron"
+            "value": "Оценить GPTTrainer"
           }
         }
       }
@@ -1370,6 +2008,17 @@
           }
         }
       }
+    },
+    "Rest": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отдых"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Rest Timer": {
       "localizations": {
@@ -1441,6 +2090,17 @@
         }
       }
     },
+    "Review your schedule and workouts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте расписание и тренировки."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Routine %@": {
       "localizations": {
         "ru": {
@@ -1472,6 +2132,17 @@
         }
       }
     },
+    "Schedule": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расписание"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Secondary": {
       "localizations": {
         "ru": {
@@ -1482,6 +2153,17 @@
         }
       }
     },
+    "Section": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раздел"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Select Muscles": {
       "localizations": {
         "ru": {
@@ -1491,6 +2173,17 @@
           }
         }
       }
+    },
+    "Select the muscles to skip — leave it empty to train everything.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите мышцы, которые пропустить, — оставьте пустым, чтобы тренировать всё."
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Send Feedback": {
       "localizations": {
@@ -1542,6 +2235,17 @@
         }
       }
     },
+    "Sex": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пол"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Share": {
       "localizations": {
         "ru": {
@@ -1563,6 +2267,17 @@
       },
       "extractionState": "manual"
     },
+    "Skip": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Source Code": {
       "localizations": {
         "ru": {
@@ -1572,6 +2287,17 @@
           }
         }
       }
+    },
+    "Split": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разделить"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Start": {
       "localizations": {
@@ -1613,6 +2339,17 @@
         }
       }
     },
+    "Stop": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стоп"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Successfully Updated Workouts in Apple Health": {
       "localizations": {
         "ru": {
@@ -1633,6 +2370,17 @@
         }
       }
     },
+    "Superset": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суперсет"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Support E-Mail": {
       "localizations": {
         "ru": {
@@ -1652,6 +2400,39 @@
           }
         }
       }
+    },
+    "Target Muscles": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Целевые мышцы"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Target Weight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Целевой вес"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Technique": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Техника"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "The backups are stored in your private iCloud Drive. Only the last backup of each day is kept. You can also access the backup files via the built in Files app.": {
       "localizations": {
@@ -1694,6 +2475,28 @@
         }
       }
     },
+    "The workout is suggested on the days of the week you choose.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренировка будет предлагаться в выбранные дни недели."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Thigh": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бедро"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "This cannot be undone.": {
       "localizations": {
         "ru": {
@@ -1714,6 +2517,28 @@
         }
       }
     },
+    "This makes the plan more accurate.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Так план будет точнее."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Time": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Time-Based": {
       "localizations": {
         "ru": {
@@ -1723,6 +2548,17 @@
           }
         }
       }
+    },
+    "Timer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таймер"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Tips": {
       "localizations": {
@@ -1743,6 +2579,28 @@
           }
         }
       }
+    },
+    "To calculate your parameters.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для расчёта параметров."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "To personalize your plan.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для персонализации плана."
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Total Repetitions": {
       "localizations": {
@@ -1808,6 +2666,17 @@
         }
       }
     },
+    "Underweight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недостаточный вес"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Unfinished workout": {
       "localizations": {
         "ru": {
@@ -1851,6 +2720,17 @@
       },
       "extractionState": "manual"
     },
+    "Until %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Update Apple Health Workouts": {
       "localizations": {
         "ru": {
@@ -1871,7 +2751,40 @@
         }
       }
     },
+    "Volume": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объём"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Waist": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Талия"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Warm Up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разминка"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Warm-Up": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -1891,6 +2804,17 @@
           }
         }
       }
+    },
+    "We'll build the plan so that you reach it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Составим план, чтобы вы его достигли."
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Website": {
       "localizations": {
@@ -1922,23 +2846,45 @@
         }
       }
     },
-    "When you start a workout, Iron's Apple Watch companion app will automatically launch to measure your heart rate and approximate your calorie consumption during the workout.": {
+    "What's Your Current Weight?": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Когда вы начинаете тренировку, компаньон Iron на Apple Watch запускается автоматически, чтобы измерять пульс и оценивать расход калорий."
+            "value": "Какой у вас сейчас вес?"
           }
         }
       },
       "extractionState": "manual"
     },
-    "When you start a workout, Iron's Apple Watch companion app will not automatically launch to measure your heart rate and approximate your calorie consumption during the workout.": {
+    "What's Your Goal?": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Когда вы начинаете тренировку, компаньон Iron на Apple Watch не запускается автоматически, пульс и расход калорий не измеряются."
+            "value": "Какая у вас цель?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "When you start a workout, GPTTrainer's Apple Watch companion app will automatically launch to measure your heart rate and approximate your calorie consumption during the workout.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда вы начинаете тренировку, компаньон GPTTrainer на Apple Watch запускается автоматически, чтобы измерять пульс и оценивать расход калорий."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "When you start a workout, GPTTrainer's Apple Watch companion app will not automatically launch to measure your heart rate and approximate your calorie consumption during the workout.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда вы начинаете тренировку, компаньон GPTTrainer на Apple Watch не запускается автоматически, пульс и расход калорий не измеряются."
           }
         }
       },
@@ -2005,6 +2951,17 @@
           }
         }
       }
+    },
+    "Workouts This Year": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренировок за год"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Year": {
       "localizations": {
@@ -2131,6 +3088,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отдых окончен!"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your BMI: %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш ИМТ: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your Plan Is Ready": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш план готов"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your Profile": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш профиль"
           }
         }
       },

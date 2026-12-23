@@ -15,8 +15,14 @@ struct ContentView : View {
     @State private var restoreResult: IdentifiableHolder<Result<Void, Error>>?
     @State private var restoreBackupData: IdentifiableHolder<Data>?
     
+    @AppStorage("didFinishOnboarding") private var didFinishOnboarding = false
+    
     var body: some View {
         tabView
+            .fullScreenCover(isPresented: Binding(get: { !self.didFinishOnboarding }, set: { self.didFinishOnboarding = !$0 })) {
+                OnboardingView { self.didFinishOnboarding = true }
+                    .productionEnvironment()
+            }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name.RestoreFromBackup)) { output in
                 guard let backupData = output.userInfo?[restoreFromBackupDataUserInfoKey] as? Data else { return }
                 self.restoreBackupData = IdentifiableHolder(value: backupData)
@@ -31,7 +37,7 @@ struct ContentView : View {
     
     private var tabView: some View {
         TabView(selection: $sceneState.selectedTab) {
-            Tab("Feed", systemImage: "house", value: SceneState.Tab.feed) {
+            Tab("Overview", systemImage: "house", value: SceneState.Tab.feed) {
                 FeedView()
             }
             
@@ -47,8 +53,8 @@ struct ContentView : View {
                 ExerciseMuscleGroupsView()
             }
             
-            Tab("Settings", systemImage: "gear", value: SceneState.Tab.settings) {
-                SettingsView()
+            Tab("Profile", systemImage: "person.fill", value: SceneState.Tab.settings) {
+                ProfileView()
             }
         }
         .productionEnvironment()

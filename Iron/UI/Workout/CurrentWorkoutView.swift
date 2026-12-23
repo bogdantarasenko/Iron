@@ -132,35 +132,86 @@ struct CurrentWorkoutView: View {
     }
 
     private func workoutExerciseCell(workoutExercise: WorkoutExercise) -> some View {
-        let text: String?
-        if let totalSets = workoutExercise.workoutSets?.count, totalSets > 0, let completedSets = workoutExercise.numberOfCompletedSets{
-            text = "\(completedSets) / \(totalSets)"
-        } else {
-            text = nil
-        }
+        let exercise = workoutExercise.exercise(in: exerciseStore.exercises)
+        let totalSets = workoutExercise.workoutSets?.count ?? 0
+        let completedSets = workoutExercise.numberOfCompletedSets ?? 0
         let isCompleted = workoutExercise.isCompleted ?? false
         
-        return HStack {
-            NavigationLink(destination:
-                    currentWorkoutExerciseDetailView(workoutExercise: workoutExercise)
-                ) {
-                VStack(alignment: .leading) {
-                    Text(workoutExercise.exercise(in: exerciseStore.exercises)?.title ?? "Unknown Exercise".localized)
-                        .foregroundColor(isCompleted ? .secondary : .primary)
-                    text.map {
-                        Text($0)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+        return NavigationLink(destination: currentWorkoutExerciseDetailView(workoutExercise: workoutExercise)) {
+            HStack(spacing: 12) {
+                ExerciseThumbnail(exercise: exercise)
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    if isInSuperset(workoutExercise) {
+                        Text("Superset")
+                            .font(.caption2.weight(.bold))
+                            .textCase(.uppercase)
+                            .foregroundColor(.black)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(Color.accentColor, in: Capsule())
                     }
+                    Text(exercise?.title ?? "Unknown Exercise".localized)
+                        .font(.headline)
+                        .foregroundColor(isCompleted ? .secondary : .primary)
+                        .lineLimit(1)
+                    Text(String(format: "%lld sets".localized, totalSets))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
-                .layoutPriority(1) // without this the text is suddenly displayed multiline (because of the spacer below)
+                
+                Spacer(minLength: 0)
+                
                 if isCompleted {
-                    Spacer()
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green)
+                    Image(systemName: "checkmark")
+                        .font(Font.caption.weight(.bold))
+                        .foregroundColor(.black)
+                        .frame(width: 24, height: 24)
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                } else if totalSets > 0 {
+                    Text("\(completedSets * 100 / totalSets)%")
+                        .font(Font.footnote.monospacedDigit())
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color(.tertiarySystemFill), in: Capsule())
                 }
             }
+            .padding(.vertical, 2)
         }
+    }
+    
+    private func isInSuperset(_ workoutExercise: WorkoutExercise) -> Bool {
+        let exercises = workoutExercises
+        guard let index = exercises.firstIndex(of: workoutExercise) else { return false }
+        return workoutExercise.supersetWithNext && index < exercises.count - 1 || index > 0 && exercises[index - 1].supersetWithNext
+    }
+    
+    private func stat(_ title: String, _ value: String) -> some View {
+        VStack(spacing: 4) {
+            Text(title.localized.uppercased())
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text(value)
+                .font(Font.headline.monospacedDigit())
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
+    private var targetMuscles: [TargetMusclesView.Entry] {
+        TargetMusclesView.entries(for: workout, exercises: exerciseStore.exercises)
+    }
+    
+    private var stats: some View {
+        HStack(spacing: 0) {
+            stat("Time", Workout.durationFormatter.string(from: workout.safeDuration) ?? "")
+            Divider().frame(height: 28)
+            stat("Volume", WeightUnit.format(weight: workout.totalCompletedWeight ?? 0, from: .metric, to: settingsStore.weightUnit))
+            Divider().frame(height: 28)
+            stat("Sets", "\(workout.numberOfCompletedSets ?? 0)")
+        }
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
     }
     
     private func finishWorkout() {
@@ -237,6 +288,16 @@ struct CurrentWorkoutView: View {
         NavigationStack {
             List {
                 Section {
+                    stats
+                }
+                if !targetMuscles.isEmpty {
+                    Section(header: Text("Target Muscles")) {
+                        TargetMusclesView(entries: targetMuscles)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                    }
+                }
+                Section {
                     // TODO: add clear button
                     TextField("Title", text: workoutTitle, onEditingChanged: { isEditingTextField in
                         if !isEditingTextField {
@@ -308,6 +369,30 @@ struct CurrentWorkoutView: View {
         .sheet(item: $activeSheet) { type in
             self.sheetView(type: type)
         }
+    }
+}
+
+/// The still image of the exercise animation, or a placeholder for exercises without one.
+struct ExerciseThumbnail: View {
+    let exercise: Exercise?
+    var size: CGFloat = 48
+    
+    var body: some View {
+        ZStack {
+            Color(.tertiarySystemFill)
+            if let url = exercise.flatMap({ ExerciseMedia.thumbnailURL(for: $0) }) {
+                AsyncImage(url: url) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.white
+                }
+            } else {
+                Image(systemName: "dumbbell.fill")
+                    .foregroundColor(.secondary)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size / 4, style: .continuous))
     }
 }
 

@@ -200,6 +200,7 @@ struct WorkoutRoutineSetEditor: View {
             Text(showNext ? "Next" : "Ok")
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 2)
+                .foregroundStyle(.black) // the accent color is white
         }
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.capsule)
@@ -263,7 +264,7 @@ struct WorkoutRoutineSetEditor: View {
                     }) {
                         Image(systemName: self.showKeyboard == .repetitionsMin ? "arrow.right" : self.showNext ? "arrow.right" : "checkmark")
                             .padding()
-                            .foregroundColor(.white)
+                            .foregroundColor(.black) // the accent color is white
                             .background(Color.accentColor, in: Capsule())
                             .frame(width: geometry.size.width / 4, height: geometry.size.height / 4)
                     }

@@ -59,6 +59,20 @@ public class WorkoutRoutine: NSManagedObject, Codable {
         return s.isEmpty ? "Empty".localized : s
     }
     
+    /// The days of the week (1 = Sunday, like `Calendar`) on which the routine is planned.
+    public var weekdayValues: Set<Int> {
+        get {
+            Set((weekdays ?? "").split(separator: ",").compactMap { Int($0) }.filter { (1...7).contains($0) })
+        }
+        set {
+            weekdays = newValue.isEmpty ? nil : newValue.sorted().map { String($0) }.joined(separator: ",")
+        }
+    }
+    
+    public func isPlanned(on date: Date, calendar: Calendar = .current) -> Bool {
+        weekdayValues.contains(calendar.component(.weekday, from: date))
+    }
+    
     public func createWorkout(context: NSManagedObjectContext) -> Workout {
         let workout = Workout.create(context: context)
         workout.comment = self.comment
@@ -71,6 +85,14 @@ public class WorkoutRoutine: NSManagedObject, Codable {
                 workout.addToWorkoutExercises(workoutExercise)
                 workoutExercise.exerciseUuid = workoutRoutineExercise.exerciseUuid
                 workoutExercise.comment = workoutRoutineExercise.comment
+                workoutExercise.supersetWithNext = workoutRoutineExercise.supersetWithNext
+                if includesWarmUp, (workoutRoutineExercise.workoutRoutineSets?.count ?? 0) > 0 {
+                    // a lighter set before the working sets
+                    let warmUpSet = WorkoutSet.create(context: context)
+                    warmUpSet.workoutExercise = workoutExercise
+                    warmUpSet.isCompleted = false
+                    warmUpSet.tagValue = .warmUp
+                }
                 
                 if let workoutRoutineSets = workoutRoutineExercise.workoutRoutineSets?.compactMap({ $0 as? WorkoutRoutineSet }) {
                     // copy the sets
@@ -98,6 +120,8 @@ public class WorkoutRoutine: NSManagedObject, Codable {
            case uuid
            case title
            case comment
+           case weekdays
+           case includesWarmUp
            case exercises
        }
        
@@ -114,6 +138,8 @@ public class WorkoutRoutine: NSManagedObject, Codable {
            uuid = try container.decodeIfPresent(UUID.self, forKey: .uuid) ?? UUID() // make sure we always have an UUID
            title = try container.decodeIfPresent(String.self, forKey: .title)
            comment = try container.decodeIfPresent(String.self, forKey: .comment)
+           weekdays = try container.decodeIfPresent(String.self, forKey: .weekdays)
+           includesWarmUp = try container.decodeIfPresent(Bool.self, forKey: .includesWarmUp) ?? false
            workoutRoutineExercises = NSOrderedSet(array: try container.decodeIfPresent([WorkoutRoutineExercise].self, forKey: .exercises) ?? [])
        }
        
@@ -122,6 +148,10 @@ public class WorkoutRoutine: NSManagedObject, Codable {
            try container.encode(uuid ?? UUID(), forKey: .uuid)
            try container.encodeIfPresent(title, forKey: .title)
            try container.encodeIfPresent(comment, forKey: .comment)
+           try container.encodeIfPresent(weekdays, forKey: .weekdays)
+           if includesWarmUp {
+               try container.encode(true, forKey: .includesWarmUp)
+           }
            try container.encodeIfPresent(workoutRoutineExercises?.array.compactMap { $0 as? WorkoutRoutineExercise }, forKey: .exercises)
        }
 }

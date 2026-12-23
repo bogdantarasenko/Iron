@@ -284,15 +284,19 @@ struct WorkoutExerciseDetailView : View {
                 let workout = set.workoutExercise?.workout
                 workout?.start = workout?.start ?? Date()
                 
-                self.moveWorkoutExerciseBehindLastBegun()
+                if !self.workoutExercise.supersetWithNext { // keep the exercises of a superset together
+                    self.moveWorkoutExerciseBehindLastBegun()
+                }
                 
                 let feedbackGenerator = UINotificationFeedbackGenerator()
                 feedbackGenerator.prepare()
                 feedbackGenerator.notificationOccurred(.success)
                 AudioServicesPlaySystemSound(1103) // Tink sound
                 
-                self.restTimerStore.restTimerDuration = self.restTimerDuration
-                self.restTimerStore.restTimerStart = Date() // start the rest timer
+                if !self.workoutExercise.supersetWithNext { // in a superset the rest comes after the last exercise
+                    self.restTimerStore.restTimerDuration = self.restTimerDuration
+                    self.restTimerStore.restTimerStart = Date() // start the rest timer
+                }
             }
             self.select(set: self.firstUncompletedSet)
             
@@ -304,8 +308,109 @@ struct WorkoutExerciseDetailView : View {
         .transition(AnyTransition.move(edge: .bottom).combined(with: .opacity))
     }
 
+    private var exercise: Exercise? {
+        workoutExercise.exercise(in: exerciseStore.exercises)
+    }
+    
+    private func action(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: systemImage)
+                Text(title.localized)
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderless)
+    }
+    
+    /// the animation of the exercise and the quick actions
+    @ViewBuilder
+    private var header: some View {
+        if isCurrentWorkout, let exercise = exercise {
+            if let url = ExerciseMedia.animationURL(for: exercise) {
+                Section {
+                    ExerciseAnimationView(url: url) { Color.white }
+                        .frame(width: 160, height: 160)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+            }
+            Section {
+                HStack(spacing: 0) {
+                    action("Timer", systemImage: "timer") {
+                        self.restTimerStore.restTimerDuration = self.restTimerDuration
+                        self.restTimerStore.restTimerStart = Date()
+                    }
+                    Divider().frame(height: 32)
+                    action("Technique", systemImage: "info.circle") {
+                        self.showExerciseInfo = true
+                    }
+                    if exercise.type == .barbell {
+                        Divider().frame(height: 32)
+                        action("Plates", systemImage: "scalemass") {
+                            self.showPlateCalculator = true
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+    
+    @State private var showPlateCalculator = false
+    
+    private var restTimerBar: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            if let remaining = restTimerStore.restTimerRemainingTime {
+                HStack {
+                    Text("Rest")
+                        .font(.headline)
+                    Spacer()
+                    Button("-15s") {
+                        self.restTimerStore.restTimerDuration = max((self.restTimerStore.restTimerDuration ?? 0) - 15, 0)
+                    }
+                    Spacer()
+                    Text(restTimerDurationFormatter.string(from: abs(remaining.rounded(.up))) ?? "")
+                        .font(Font.title3.weight(.semibold).monospacedDigit())
+                        .foregroundColor(remaining < 0 ? .red : .primary)
+                    Spacer()
+                    Button("+15s") {
+                        self.restTimerStore.restTimerDuration = (self.restTimerStore.restTimerDuration ?? 0) + 15
+                    }
+                    Spacer()
+                    Button {
+                        self.restTimerStore.restTimerStart = nil
+                        self.restTimerStore.restTimerDuration = nil
+                    } label: {
+                        Image(systemName: "stop.fill")
+                            .font(.footnote)
+                            .foregroundColor(.black)
+                            .frame(width: 36, height: 36)
+                            .background(Color.accentColor, in: Circle())
+                    }
+                    .accessibilityLabel(Text("Stop"))
+                }
+                .font(.subheadline)
+                .buttonStyle(.plain)
+                .padding(.leading, 20)
+                .padding(.trailing, 8)
+                .padding(.vertical, 8)
+                .glassEffect(.regular, in: .capsule)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+            }
+        }
+    }
+    
     var body: some View {
         List {
+            header
+            
             Section {
                 TextField("Comment", text: workoutExerciseComment, onEditingChanged: { isEditingTextField in
                     if !isEditingTextField {
@@ -321,11 +426,30 @@ struct WorkoutExerciseDetailView : View {
         }
         .listStyle(.insetGrouped)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if selectedWorkoutSet != nil &&
-                (self.workoutExercise.workoutSets?.contains(self.selectedWorkoutSet!) ?? false) &&
-                editMode?.wrappedValue != .active {
-                workoutSetEditor
-            } // TODO: else if workoutExercise is finished, show next exercise / finish workout button
+            VStack(spacing: 0) {
+                if isCurrentWorkout {
+                    restTimerBar
+                }
+                if selectedWorkoutSet != nil &&
+                    (self.workoutExercise.workoutSets?.contains(self.selectedWorkoutSet!) ?? false) &&
+                    editMode?.wrappedValue != .active {
+                    workoutSetEditor
+                } // TODO: else if workoutExercise is finished, show next exercise / finish workout button
+            }
+        }
+        .sheet(isPresented: $showPlateCalculator) {
+            NavigationStack {
+                PlateCalculatorView(totalWeight: WeightUnit.convert(weight: (selectedWorkoutSet ?? firstUncompletedSet)?.weightValue ?? 0, from: .metric, to: settingsStore.weightUnit))
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                self.showPlateCalculator = false
+                            }
+                        }
+                    }
+            }
+            .environmentObject(settingsStore)
+            .presentationDetents([.medium, .large])
         }
         .navigationDestination(isPresented: $showExerciseInfo) {
             if let exercise = workoutExercise.exercise(in: exerciseStore.exercises) {

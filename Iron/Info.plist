@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Iron</string>
+	<string>GPTTrainer</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -53,9 +53,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Iron can display your bodyweight next to the sets of a previous workout.</string>
+	<string>GPTTrainer can display your bodyweight next to the sets of a previous workout.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Iron can save your finished workouts to Apple Health.</string>
+	<string>GPTTrainer can save your finished workouts to Apple Health.</string>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.com.kabouzeid.Iron</key>
@@ -112,6 +112,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

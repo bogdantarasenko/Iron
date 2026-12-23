@@ -18,7 +18,7 @@ struct AboutView: View {
                     .frame(height: 80)
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Iron \(versionString)")
+                    Text("GPTTrainer \(versionString)")
                         .font(.headline)
                     
                     Text("by Karim Abou Zeid")
@@ -48,11 +48,19 @@ struct AboutView: View {
                 }
             }
             
-            Section(footer: Text("Exercise data by MoveKit (https://movekit.com), licensed under CC BY 4.0.")) {
+            Section {
                 Button(action: {
-                    UIApplication.shared.open(URL(string: "https://movekit.com")!)
+                    UIApplication.shared.open(URL(string: "https://github.com/melihcolpan/MuscleMap")!)
                 }) {
-                    Label("Exercise Videos by MoveKit", systemImage: "play.rectangle")
+                    Label("Muscle Map by Melih Colpan (MIT)", systemImage: "figure.arms.open")
+                }
+            }
+            
+            Section(footer: Text(verbatim: ExerciseMedia.attribution)) {
+                Button(action: {
+                    UIApplication.shared.open(URL(string: "https://gymvisual.com/")!)
+                }) {
+                    Label("Exercise Animations by Gym visual", systemImage: "play.rectangle")
                 }
             }
             

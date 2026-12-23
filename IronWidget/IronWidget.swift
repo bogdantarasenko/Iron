@@ -103,6 +103,7 @@ struct LastWorkoutWidgetEntryView : View {
             .background(ContainerRelativeShape().fill(Color.accentColor))
         }
         .containerBackground(Color(.systemGroupedBackground), for: .widget)
+        .environment(\.colorScheme, .dark) // the app is dark only
     }
 }
 

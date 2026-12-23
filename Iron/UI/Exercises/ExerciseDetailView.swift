@@ -111,13 +111,13 @@ struct ExerciseDetailView : View {
     
     private func imageSection(geometry: GeometryProxy) -> some View {
         Section {
-            if let videoURL = ExerciseMedia.videoURL(for: exercise) {
-                // the videos are 16:9 and have their own background, so they fill the whole row
-                ExerciseVideoView(url: videoURL) {
+            if let animationURL = ExerciseMedia.animationURL(for: exercise) {
+                // the animations are square and have their own background, so they fill the whole row
+                ExerciseAnimationView(url: animationURL) {
                     self.animatedImages(geometry: geometry)
                         .padding()
                 }
-                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .frame(height: self.imageHeight(geometry: geometry))
                 .listRowInsets(EdgeInsets())
             } else {
                 self.animatedImages(geometry: geometry)
@@ -139,6 +139,12 @@ struct ExerciseDetailView : View {
     
     private var muscleSection: some View {
         Section(header: Text("Muscles")) {
+            if !ExerciseMuscleMapView(exercise: exercise).isEmpty {
+                ExerciseMuscleMapView(exercise: exercise)
+                    .frame(height: 220)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
             ForEach(self.exercise.primaryMuscleCommonName, id: \.hashValue) { primaryMuscle in
                 HStack {
                     Text(primaryMuscle.capitalized.localized)
@@ -221,7 +227,7 @@ struct ExerciseDetailView : View {
     var body: some View {
         GeometryReader { geometry in
             List {
-                if !self.exercise.pdfPaths.isEmpty || ExerciseMedia.videoURL(for: self.exercise) != nil {
+                if !self.exercise.pdfPaths.isEmpty || ExerciseMedia.animationURL(for: self.exercise) != nil {
                     self.imageSection(geometry: geometry)
                 }
 

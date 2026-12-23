@@ -18,7 +18,15 @@ struct StartWorkoutView: View {
     
     @State private var offsetsToDelete: IndexSet?
     
+    @EnvironmentObject var exerciseStore: ExerciseStore
+    
     @FetchRequest(fetchRequest: StartWorkoutView.fetchRequest) var workoutPlans
+    
+    private var todaysRoutines: [WorkoutRoutine] {
+        workoutPlans
+            .flatMap { $0.workoutRoutines?.array as? [WorkoutRoutine] ?? [] }
+            .filter { $0.isPlanned(on: Date()) }
+    }
 
     static var fetchRequest: NSFetchRequest<WorkoutPlan> {
         let request: NSFetchRequest<WorkoutPlan> = WorkoutPlan.fetchRequest()
@@ -35,6 +43,7 @@ struct StartWorkoutView: View {
                     HStack {
                         Spacer()
                         Text("Start Workout").font(.headline)
+                            .foregroundStyle(.black) // the accent color is white
                         Spacer()
                     }
                     .padding(6)
@@ -42,6 +51,28 @@ struct StartWorkoutView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
                 .buttonStyle(.glassProminent)
+                
+                if !todaysRoutines.isEmpty {
+                    Section(header: Text("Planned for Today")) {
+                        ForEach(todaysRoutines) { workoutRoutine in
+                            Button {
+                                workoutRoutine.createWorkout(context: self.managedObjectContext).startOrCrash()
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading) {
+                                        Text(workoutRoutine.displayTitle).font(.headline)
+                                        Text(workoutRoutine.subtitle(in: self.exerciseStore.exercises))
+                                            .lineLimit(1)
+                                            .foregroundColor(.secondary)
+                                            .font(.caption)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "play.fill")
+                                }
+                            }
+                        }
+                    }
+                }
                 
                 ForEach(workoutPlans) { workoutPlan in
                     Section {

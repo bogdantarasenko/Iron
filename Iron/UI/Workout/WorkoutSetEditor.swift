@@ -133,6 +133,7 @@ struct WorkoutSetEditor : View {
             Text(workoutSet.isCompleted ? "Ok" : "Complete Set")
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 2)
+                .foregroundStyle(.black) // the accent color is white
         }
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.capsule)
@@ -240,7 +241,7 @@ struct WorkoutSetEditor : View {
                     }) {
                         Image(systemName: self.showKeyboard == .weight ? "arrow.right" : "checkmark")
                             .padding()
-                            .foregroundColor(.white)
+                            .foregroundColor(.black) // the accent color is white
                             .background(Color.accentColor, in: Capsule())
                             .frame(width: geometry.size.width / 4, height: geometry.size.height / 4)
                     }

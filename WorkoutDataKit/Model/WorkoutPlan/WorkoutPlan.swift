@@ -33,6 +33,8 @@ public class WorkoutPlan: NSManagedObject, Codable {
                     let workoutRoutineCopy = WorkoutRoutine.create(context: context)
                     workoutRoutineCopy.title = workoutRoutine.title
                     workoutRoutineCopy.comment = workoutRoutine.comment
+                    workoutRoutineCopy.weekdays = workoutRoutine.weekdays
+                    workoutRoutineCopy.includesWarmUp = workoutRoutine.includesWarmUp
                     workoutRoutineCopy.workoutRoutineExercises = NSOrderedSet(array:
                         workoutRoutine.workoutRoutineExercises?
                             .compactMap { $0 as? WorkoutRoutineExercise }
@@ -40,6 +42,7 @@ public class WorkoutPlan: NSManagedObject, Codable {
                                 let workoutRoutineExerciseCopy = WorkoutRoutineExercise.create(context: context)
                                 workoutRoutineExerciseCopy.exerciseUuid = workoutRoutineExercise.exerciseUuid
                                 workoutRoutineExerciseCopy.comment = workoutRoutineExercise.comment
+                                workoutRoutineExerciseCopy.supersetWithNext = workoutRoutineExercise.supersetWithNext
                                 workoutRoutineExerciseCopy.workoutRoutineSets = NSOrderedSet(array:
                                     workoutRoutineExercise.workoutRoutineSets?
                                         .compactMap { $0 as? WorkoutRoutineSet }
