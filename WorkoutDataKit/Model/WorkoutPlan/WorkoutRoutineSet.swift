@@ -42,6 +42,16 @@ public class WorkoutRoutineSet: NSManagedObject, Codable {
         }
     }
     
+    /// The programmed weight in kg, sets of a workout created from the routine start with this weight.
+    public var weightValue: Double? {
+        get {
+            weight?.doubleValue
+        }
+        set {
+            weight = newValue as NSNumber?
+        }
+    }
+    
     public var tagValue: WorkoutSetTag? {
         get {
             guard let tag = WorkoutSetTag(rawValue: self.tag ?? "") else { return nil }
@@ -79,6 +89,7 @@ public class WorkoutRoutineSet: NSManagedObject, Codable {
         uuid = try container.decodeIfPresent(UUID.self, forKey: .uuid) ?? UUID() // make sure we always have an UUID
         minRepetitionsValue = try container.decodeIfPresent(Int16.self, forKey: .minRepetitions)
         maxRepetitionsValue = try container.decodeIfPresent(Int16.self, forKey: .maxRepetitions)
+        weightValue = try container.decodeIfPresent(Double.self, forKey: .weight)
         tagValue = WorkoutSetTag(rawValue: try container.decodeIfPresent(String.self, forKey: .tag) ?? "")
         comment = try container.decodeIfPresent(String.self, forKey: .comment)
     }
@@ -88,6 +99,7 @@ public class WorkoutRoutineSet: NSManagedObject, Codable {
         try container.encode(uuid ?? UUID(), forKey: .uuid)
         try container.encodeIfPresent(minRepetitionsValue, forKey: .minRepetitions)
         try container.encodeIfPresent(maxRepetitionsValue, forKey: .maxRepetitions)
+        try container.encodeIfPresent(weightValue, forKey: .weight)
         try container.encodeIfPresent(tagValue?.rawValue, forKey: .tag)
         try container.encodeIfPresent(comment, forKey: .comment)
     }

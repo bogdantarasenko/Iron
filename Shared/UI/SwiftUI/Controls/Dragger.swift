@@ -42,7 +42,7 @@ struct Dragger : View {
     }
 
     private static let DRAGGER_MOVEMENT: CGFloat = 3 // higher => dragger moves more
-    private static let DRAGGER_DELTA_DIVISOR: CGFloat = 40 // higher => less sensible
+    private static let DRAGGER_DELTA_DIVISOR: CGFloat = 20// higher => less sensible
     
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 0)

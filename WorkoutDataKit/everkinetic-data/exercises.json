@@ -2490,6 +2490,7 @@
   {
     "uuid": "82008701-4189-4693-9B68-00E32C78AB92",
     "id": 108,
+    "timeBased": true,
     "name": "plank",
     "title": "Plank",
     "alias": [],
@@ -2588,6 +2589,7 @@
   {
     "uuid": "E76C6B6E-758D-43A1-A04D-618DC7D5D2C7",
     "id": 113,
+    "timeBased": true,
     "name": "side-plank",
     "title": "Side Plank",
     "alias": [],

@@ -132,13 +132,17 @@ struct WorkoutRoutineSetEditor: View {
         )
     }
     
+    private var isTimeBasedExercise: Bool {
+        workoutRoutineSet.workoutRoutineExercise?.exercise(in: exerciseStore.exercises)?.isTimeBased ?? false
+    }
+    
     var showNext: Bool
     var onDone: () -> Void = {}
     
     private var repetitionsMinDragger: some View {
         Dragger(
             value: draggerRepetitionsMin,
-            unit: "min reps".localized,
+            unit: (isTimeBasedExercise ? "min sec" : "min reps").localized,
             minValue: 0,
             maxValue: Double(WorkoutSet.MAX_REPETITIONS),
             nilPosition: .belowMin,
@@ -159,7 +163,7 @@ struct WorkoutRoutineSetEditor: View {
     private var repetitionsMaxDragger: some View {
         Dragger(
             value: draggerRepetitionsMax,
-            unit: "max reps".localized,
+            unit: (isTimeBasedExercise ? "max sec" : "max reps").localized,
             minValue: 0,
             maxValue: Double(WorkoutSet.MAX_REPETITIONS),
             nilPosition: .belowMin,
@@ -209,6 +213,7 @@ struct WorkoutRoutineSetEditor: View {
         
         return NavigationStack {
             MoreView(workoutRoutineSet: workoutRoutineSet)
+                .environmentObject(settingsStore)
                 .navigationTitle(Text(title))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -326,7 +331,35 @@ struct WorkoutRoutineSetEditor: View {
 }
 
 private struct MoreView: View {
+    @EnvironmentObject var settingsStore: SettingsStore
+    
     @ObservedObject var workoutRoutineSet: WorkoutRoutineSet
+    
+    @State private var weightInput = ""
+    
+    private var weightNumberFormatter: NumberFormatter {
+        let formatter = NumberFormatter()
+        formatter.maximumFractionDigits = settingsStore.weightUnit.maximumFractionDigits
+        formatter.usesGroupingSeparator = false
+        return formatter
+    }
+    
+    private func loadWeightInput() {
+        guard let weight = workoutRoutineSet.weightValue else { return }
+        weightInput = weightNumberFormatter.string(from: WeightUnit.convert(weight: weight, from: .metric, to: settingsStore.weightUnit) as NSNumber) ?? ""
+    }
+    
+    private func saveWeightInput() {
+        let input = weightInput.trimmingCharacters(in: .whitespaces)
+        if let weight = weightNumberFormatter.number(from: input)?.doubleValue, weight > 0 {
+            workoutRoutineSet.weightValue = min(WeightUnit.convert(weight: weight, from: settingsStore.weightUnit, to: .metric), WorkoutSet.MAX_WEIGHT)
+        } else if input.isEmpty {
+            workoutRoutineSet.weightValue = nil
+        } else {
+            return // incomplete input
+        }
+        workoutRoutineSet.managedObjectContext?.saveOrCrash()
+    }
     
     @State private var workoutRoutineSetCommentInput: String? // cannot use ValueHolder here, since it would be recreated on changes
     private var workoutRoutineSetComment: Binding<String> {
@@ -372,6 +405,15 @@ private struct MoreView: View {
     
     var body: some View {
         List {
+            Section(header: Text("Weight"), footer: Text("Optional. Workouts started from this routine begin the set with this weight instead of the weight of your last workout.")) {
+                HStack {
+                    TextField("Weight", text: $weightInput)
+                        .keyboardType(.decimalPad)
+                    Text(MeasurementFormatter().string(from: settingsStore.weightUnit.unit))
+                        .foregroundColor(.secondary)
+                }
+            }
+            
             Section(header: Text("Tag")) {
                 ForEach(WorkoutRoutineSet.supportedTags, id: \.self) { tag in
                     self.tagButton(tag: tag)
@@ -387,6 +429,9 @@ private struct MoreView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollDismissesKeyboard(.immediately)
+        .onAppear { self.loadWeightInput() }
+        .onChange(of: weightInput) { self.saveWeightInput() }
     }
 }
 

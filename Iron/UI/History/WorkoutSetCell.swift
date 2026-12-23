@@ -39,6 +39,21 @@ struct WorkoutSetCell: View {
         }
     }
     
+    /// the programmed weight (placeholders only) and the target repetitions / seconds
+    private var targetString: String? {
+        var components = [String]()
+        if isPlaceholder, let weight = workoutSet.weight?.doubleValue, weight > 0 {
+            components.append(WeightUnit.format(weight: weight, from: .metric, to: settingsStore.weightUnit))
+        }
+        if var interval = WorkoutRoutineSetCell.repetitionIntervalString(minRepetitions: workoutSet.minTargetRepetitions?.intValue, maxRepetitions: workoutSet.maxTargetRepetitions?.intValue) {
+            if workoutSet.workoutExercise?.exercise(in: ExerciseStore.shared.exercises)?.isTimeBased ?? false {
+                interval += " " + "sec".localized
+            }
+            components.append(interval)
+        }
+        return components.isEmpty ? nil : components.joined(separator: " × ")
+    }
+    
     private static var rpeFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.minimumFractionDigits = 0
@@ -69,7 +84,7 @@ struct WorkoutSetCell: View {
                             }
                         )
                     
-                    if let interval = WorkoutRoutineSetCell.repetitionIntervalString(minRepetitions: workoutSet.minTargetRepetitions?.intValue, maxRepetitions: workoutSet.maxTargetRepetitions?.intValue) {
+                    if let interval = targetString {
                         Group {
                             if !isPlaceholder {
                                 Text("/")

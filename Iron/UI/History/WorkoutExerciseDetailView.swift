@@ -84,6 +84,12 @@ struct WorkoutExerciseDetailView : View {
     }
     
     private func initRepsAndWeight(for set: WorkoutSet) {
+        let programmedWeight = set.weight // set by the routine
+        defer {
+            if let programmedWeight = programmedWeight {
+                set.weight = programmedWeight
+            }
+        }
         let index = workoutExercise.workoutSets!.index(of: set)
         let previousSet: WorkoutSet?
         if index > 0 { // not the first set
@@ -98,6 +104,7 @@ struct WorkoutExerciseDetailView : View {
         if let previousSet = previousSet {
             set.repetitionsValue = previousSet.repetitionsValue
             set.weightValue = previousSet.weightValue
+            set.durationValue = previousSet.durationValue
         } else {
             // TODO: let the user configure default repetitions and weight
             set.repetitionsValue = 5
@@ -105,6 +112,14 @@ struct WorkoutExerciseDetailView : View {
                 let weightUnit = self.settingsStore.weightUnit
                 set.weightValue = WeightUnit.convert(weight: weightUnit.barbellWeight, from: weightUnit, to: .metric)
             }
+        }
+        if workoutExercise.exercise(in: exerciseStore.exercises)?.isTimeBased ?? false {
+            // time based sets have a duration and no repetitions
+            set.repetitionsValue = 0
+            set.weightValue = previousSet?.weightValue ?? 0
+            set.durationValue = set.durationValue ?? set.minTargetRepetitionsValue.map { Double($0) } ?? 30
+        } else {
+            set.durationValue = nil
         }
     }
     
@@ -115,7 +130,7 @@ struct WorkoutExerciseDetailView : View {
             for i in 0..<index {
                 guard let workoutSet1 = workoutExercise.workoutSets?[i] as? WorkoutSet else { return false }
                 guard let workoutSet2 = $0.workoutSets?[i] as? WorkoutSet else { return false }
-                if workoutSet1.weightValue != workoutSet2.weightValue || workoutSet1.repetitionsValue != workoutSet2.repetitionsValue {
+                if workoutSet1.weightValue != workoutSet2.weightValue || workoutSet1.repetitionsValue != workoutSet2.repetitionsValue || workoutSet1.durationValue != workoutSet2.durationValue {
                     return false
                 }
             }

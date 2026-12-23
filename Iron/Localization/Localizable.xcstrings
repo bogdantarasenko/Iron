@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ Copy": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (копия)"
+          }
+        }
+      }
+    },
+    "%@ can't be loaded with the available plates.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ не набрать имеющимися блинами."
+          }
+        }
+      }
+    },
     "%lld sets": {
       "localizations": {
         "ru": {
@@ -18,6 +38,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подходов: %1$lld по %2$@ повт."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld sets of %@ sec": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подходов: %1$lld по %2$@ с"
           }
         }
       },
@@ -287,6 +318,22 @@
         }
       }
     },
+    "Back (navigation)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
     "Back Up Now": {
       "localizations": {
         "ru": {
@@ -338,6 +385,16 @@
         }
       }
     },
+    "Bar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гриф"
+          }
+        }
+      }
+    },
     "Barbell Based": {
       "localizations": {
         "ru": {
@@ -355,6 +412,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Бицепс"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bodyweight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свой вес"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блок"
           }
         }
       },
@@ -859,6 +938,17 @@
         }
       }
     },
+    "Kettlebell": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гиря"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Last Workout": {
       "localizations": {
         "ru": {
@@ -913,6 +1003,17 @@
       },
       "extractionState": "manual"
     },
+    "Machine": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренажёр"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Mark a set as Failure if you've tried to do more reps but failed.": {
       "localizations": {
         "ru": {
@@ -942,6 +1043,17 @@
           }
         }
       }
+    },
+    "Medicine Ball": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медбол"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Metric (kg)": {
       "localizations": {
@@ -1035,6 +1147,16 @@
         }
       }
     },
+    "No plates needed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блины не нужны"
+          }
+        }
+      }
+    },
     "No workout": {
       "localizations": {
         "ru": {
@@ -1066,6 +1188,16 @@
         }
       }
     },
+    "One step per line (Optional)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По одному шагу в строке (необязательно)"
+          }
+        }
+      }
+    },
     "Open Iron to launch the Apple Watch companion.": {
       "localizations": {
         "ru": {
@@ -1077,6 +1209,16 @@
       },
       "extractionState": "manual"
     },
+    "Optional. Workouts started from this routine begin the set with this weight instead of the weight of your last workout.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. В тренировке, начатой по этой программе, подход начнётся с этого веса, а не с веса из прошлой тренировки."
+          }
+        }
+      }
+    },
     "Other": {
       "localizations": {
         "ru": {
@@ -1087,12 +1229,32 @@
         }
       }
     },
+    "Per Side": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На каждую сторону"
+          }
+        }
+      }
+    },
     "Pin Chart": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Закрепить график"
+          }
+        }
+      }
+    },
+    "Plate Calculator": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калькулятор блинов"
           }
         }
       }
@@ -1360,6 +1522,16 @@
         }
       }
     },
+    "Sets of time-based exercises are logged with a duration instead of repetitions.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В упражнениях на время в подходе записывается длительность, а не повторения."
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "ru": {
@@ -1512,6 +1684,16 @@
         }
       }
     },
+    "The weight is lower than the weight of the bar.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вес меньше веса грифа."
+          }
+        }
+      }
+    },
     "This cannot be undone.": {
       "localizations": {
         "ru": {
@@ -1528,6 +1710,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это действие нельзя отменить. Все ваши тренировки и свои упражнения будут заменены данными из копии. Настройки не изменятся."
+          }
+        }
+      }
+    },
+    "Time-Based": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На время"
           }
         }
       }
@@ -1996,12 +2188,34 @@
       },
       "extractionState": "manual"
     },
+    "max sec": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "макс. с"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "min reps": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "мин. повт."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "min sec": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мин. с"
           }
         }
       },
@@ -2017,6 +2231,27 @@
         }
       },
       "extractionState": "manual"
+    },
+    "sec": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "с"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "× %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "× %lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

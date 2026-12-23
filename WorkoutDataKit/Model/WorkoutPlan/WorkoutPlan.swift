@@ -47,6 +47,7 @@ public class WorkoutPlan: NSManagedObject, Codable {
                                             let workoutRoutineSetCopy  = WorkoutRoutineSet.create(context: context)
                                             workoutRoutineSetCopy.maxRepetitions = workoutRoutineSet.maxRepetitions
                                             workoutRoutineSetCopy.minRepetitions = workoutRoutineSet.minRepetitions
+                                            workoutRoutineSetCopy.weight = workoutRoutineSet.weight
                                             workoutRoutineSetCopy.tagValue = workoutRoutineSet.tagValue
                                             workoutRoutineSetCopy.comment = workoutRoutineSet.comment
                                             return workoutRoutineSetCopy

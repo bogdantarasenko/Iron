@@ -10,16 +10,28 @@ import SwiftUI
 import WorkoutDataKit
 
 struct WorkoutRoutineSetCell: View {
+    @EnvironmentObject var settingsStore: SettingsStore
+    
     @ObservedObject var workoutRoutineSet: WorkoutRoutineSet
     let index: Int
     
     var isSelected = false
     
     private var repetitionIntervalString: String? {
-       return Self.repetitionIntervalString(
-                minRepetitions: workoutRoutineSet.minRepetitions?.intValue,
-                maxRepetitions: workoutRoutineSet.maxRepetitions?.intValue
-       )
+        var components = [String]()
+        if let weight = workoutRoutineSet.weightValue, weight > 0 {
+            components.append(WeightUnit.format(weight: weight, from: .metric, to: settingsStore.weightUnit))
+        }
+        if var interval = Self.repetitionIntervalString(
+            minRepetitions: workoutRoutineSet.minRepetitions?.intValue,
+            maxRepetitions: workoutRoutineSet.maxRepetitions?.intValue
+        ) {
+            if workoutRoutineSet.workoutRoutineExercise?.exercise(in: ExerciseStore.shared.exercises)?.isTimeBased ?? false {
+                interval += " " + "sec".localized
+            }
+            components.append(interval)
+        }
+        return components.isEmpty ? nil : components.joined(separator: " × ")
     }
     
     var body: some View {

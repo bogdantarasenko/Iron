@@ -25,6 +25,7 @@ struct WorkoutSetEditor : View {
     @State private var showHelpAlert = false
     
     @State private var showMoreSheet = false
+    @State private var showPlateCalculatorSheet = false
     @State private var showKeyboard: KeyboardType = .none
     @State private var alwaysShowDecimalSeparator = false
     @State private var minimumFractionDigits = 0
@@ -56,6 +57,23 @@ struct WorkoutSetEditor : View {
         )
     }
 
+    private var isTimeBasedExercise: Bool {
+        workoutSet.workoutExercise?.exercise(in: exerciseStore.exercises)?.isTimeBased ?? false
+    }
+    
+    /// in seconds
+    private var workoutSetDuration: Binding<Double?> {
+        Binding(
+            get: {
+                self.workoutSet.durationValue ?? 0
+            },
+            set: { newValue in
+                self.workoutSet.durationValue = max(min(newValue ?? 0, Double(WorkoutSet.MAX_REPETITIONS)), 0).rounded()
+                self.refresher.refresh()
+            }
+        )
+    }
+    
     private var weightNumberFormatter: NumberFormatter {
         let formatter = NumberFormatter()
         formatter.allowsFloats = true
@@ -77,6 +95,37 @@ struct WorkoutSetEditor : View {
         .buttonBorderShape(.circle)
     }
     
+    private var isBarbellExercise: Bool {
+        workoutSet.workoutExercise?.exercise(in: exerciseStore.exercises)?.type == .barbell
+    }
+    
+    private var plateCalculatorButton: some View {
+        Button(action: {
+            self.showPlateCalculatorSheet = true
+        }) {
+            Image(systemName: "scalemass")
+                .padding(.vertical, 2)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel(Text("Plate Calculator"))
+    }
+    
+    private var plateCalculatorSheet: some View {
+        NavigationStack {
+            PlateCalculatorView(totalWeight: workoutSetWeight.wrappedValue ?? 0)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) {
+                            self.showPlateCalculatorSheet = false
+                        }
+                    }
+                }
+        }
+        .environmentObject(settingsStore)
+        .presentationDetents([.medium, .large])
+    }
+    
     private var doneButton: some View {
         Button(action: {
             self.onDone()
@@ -91,7 +140,7 @@ struct WorkoutSetEditor : View {
     
     private var weightStepSize: Double {
         // TODO: let the user configure this for barbell, dumbell and others
-        (workoutSet.workoutExercise?.exercise(in: exerciseStore.exercises)?.type == .barbell) ? settingsStore.weightUnit.barbellIncrement : 1
+        isBarbellExercise ? settingsStore.weightUnit.barbellIncrement : 1
     }
     
     private var weightDragger: some View {
@@ -124,8 +173,9 @@ struct WorkoutSetEditor : View {
     
     private var repetitionsDragger: some View {
         Dragger(
-            value: workoutSetRepetitions,
-            unit: "reps".localized,
+            value: isTimeBasedExercise ? workoutSetDuration : workoutSetRepetitions,
+            unit: (isTimeBasedExercise ? "sec" : "reps").localized,
+            stepSize: isTimeBasedExercise ? 5 : 1,
             minValue: 0,
             maxValue: Double(WorkoutSet.MAX_REPETITIONS),
             showCursor: showKeyboard == .repetitions,
@@ -159,7 +209,7 @@ struct WorkoutSetEditor : View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
                 NumericKeyboard(
-                    value: self.showKeyboard == .weight ? self.workoutSetWeight : self.workoutSetRepetitions,
+                    value: self.showKeyboard == .weight ? self.workoutSetWeight : self.isTimeBasedExercise ? self.workoutSetDuration : self.workoutSetRepetitions,
                     alwaysShowDecimalSeparator: self.showKeyboard == .weight ? self.$alwaysShowDecimalSeparator : .constant(false),
                     minimumFractionDigits: self.showKeyboard == .weight ? self.$minimumFractionDigits : .constant(0),
                     maximumFractionDigits: self.showKeyboard == .weight ? self.settingsStore.weightUnit.maximumFractionDigits : 0
@@ -218,6 +268,9 @@ struct WorkoutSetEditor : View {
                 if showKeyboard == .none {
                     HStack(spacing: 16) {
                         tagButton
+                        if isBarbellExercise {
+                            plateCalculatorButton
+                        }
                         doneButton
                     }
                     .padding(.bottom, 8) /// pushes the draggers up and makes the buttons look more centered
@@ -255,6 +308,7 @@ struct WorkoutSetEditor : View {
             })
         )
         .sheet(isPresented: $showMoreSheet) { self.moreSheet }
+        .sheet(isPresented: $showPlateCalculatorSheet) { self.plateCalculatorSheet }
         .alert(isPresented: $showHelpAlert) { Alert(title: Text("You can also drag ☰ up and down to adjust the values.")) }
     }
 }

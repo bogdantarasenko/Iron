@@ -92,7 +92,7 @@ struct WorkoutRoutineView: View {
                     NavigationLink(destination: WorkoutRoutineExerciseView(workoutRoutineExercise: workoutRoutineExercise)) {
                         VStack(alignment: .leading) {
                             Text(workoutRoutineExercise.exercise(in: self.exerciseStore.exercises)?.title ?? "Unknown Exercise".localized)
-                            workoutRoutineExercise.subtitle.map {
+                            workoutRoutineExercise.subtitle(isTimeBased: workoutRoutineExercise.exercise(in: self.exerciseStore.exercises)?.isTimeBased ?? false).map {
                                 Text($0)
                                     .foregroundColor(.secondary)
                                     .font(.caption)

@@ -18,6 +18,7 @@ struct NumericKeyboard: View {
     var maximumFractionDigits: Int
     
     static var HEIGHT: CGFloat = 210
+    static var ROW_HEIGHT: CGFloat { HEIGHT / 4 } // fixed, so the last row can't overflow with larger text sizes
     
     private var allowsFloats: Bool {
         maximumFractionDigits > 0
@@ -95,24 +96,19 @@ struct NumericKeyboard: View {
         Button(action: { playButtonSound(); action() }) {
             label
                 .foregroundColor(.primary)
-                .padding()
-                .frame(width: width)
-                .background(Color.clear)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: width, height: ROW_HEIGHT)
+                .contentShape(Rectangle())
         }
     }
     
     static func imageActionKeyboardButton(label: Image, width: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: { playButtonSound(); action() }) {
-            ZStack {
-                Text("0") // only used so this button is the same height as the other buttons
-                    .padding()
-                    .foregroundColor(.clear)
-                label
-                    .foregroundColor(.primary)
-                    .padding()
-                    .frame(width: width)
-            }
-            .background(Color.clear)
+            label
+                .foregroundColor(.primary)
+                .frame(width: width, height: ROW_HEIGHT)
+                .contentShape(Rectangle())
         }
     }
     

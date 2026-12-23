@@ -163,7 +163,7 @@ extension ExerciseStore {
 
 // MARK: - Custom Exercises
 extension ExerciseStore {
-    public func createCustomExercise(title: String, description: String?, primaryMuscle: [String], secondaryMuscle: [String], type: Exercise.ExerciseType) {
+    public func createCustomExercise(title: String, description: String?, primaryMuscle: [String], secondaryMuscle: [String], type: Exercise.ExerciseType, steps: [String] = [], isTimeBased: Bool = false) {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return }
         guard !exercises.contains(where: { $0.title == title }) else { return }
@@ -176,13 +176,13 @@ extension ExerciseStore {
         guard let url = customExercisesURL else { return }
         var customExercises = (try? JSONDecoder().decode([Exercise].self, from: Data(contentsOf: url))) ?? []
         
-        customExercises.append(Exercise(uuid: UUID(), everkineticId: Exercise.customEverkineticId, title: title, alias: [], description: description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, equipment: type.equipment.map { [$0] } ?? [], steps: [], tips: [], references: [], pdfPaths: []))
+        customExercises.append(Exercise(uuid: UUID(), everkineticId: Exercise.customEverkineticId, title: title, alias: [], description: description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, equipment: type.equipment.map { [$0] } ?? [], steps: steps, tips: [], references: [], pdfPaths: [], isTimeBased: isTimeBased))
         do { try JSONEncoder().encode(customExercises).write(to: url, options: .atomic) } catch { return }
         
         self.customExercises = (try? JSONDecoder().decode([Exercise].self, from: Data(contentsOf: url))) ?? []
     }
     
-    public func updateCustomExercise(with uuid: UUID, title: String, description: String?, primaryMuscle: [String], secondaryMuscle: [String], type: Exercise.ExerciseType) {
+    public func updateCustomExercise(with uuid: UUID, title: String, description: String?, primaryMuscle: [String], secondaryMuscle: [String], type: Exercise.ExerciseType, steps: [String] = [], isTimeBased: Bool = false) {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return }
         guard !exercises.contains(where: { $0.title == title && $0.uuid != uuid }) else { return }
@@ -197,7 +197,7 @@ extension ExerciseStore {
         
         guard customExercises.contains(where: { $0.uuid == uuid }) else { return } // make sure the exercise exists
         customExercises.removeAll { $0.uuid == uuid } // remove the old exercise
-        customExercises.append(Exercise(uuid: uuid, everkineticId: Exercise.customEverkineticId, title: title, alias: [], description: description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, equipment: type.equipment.map { [$0] } ?? [], steps: [], tips: [], references: [], pdfPaths: []))
+        customExercises.append(Exercise(uuid: uuid, everkineticId: Exercise.customEverkineticId, title: title, alias: [], description: description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, equipment: type.equipment.map { [$0] } ?? [], steps: steps, tips: [], references: [], pdfPaths: [], isTimeBased: isTimeBased))
         do { try JSONEncoder().encode(customExercises).write(to: url, options: .atomic) } catch { return }
         
         self.customExercises = ((try? JSONDecoder().decode([Exercise].self, from: Data(contentsOf: url))) ?? [])

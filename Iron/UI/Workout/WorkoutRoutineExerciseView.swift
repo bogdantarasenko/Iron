@@ -103,6 +103,7 @@ struct WorkoutRoutineExerciseView: View {
             if let previousSet = lastSet {
                 workoutRoutineSet.minRepetitionsValue = previousSet.minRepetitionsValue
                 workoutRoutineSet.maxRepetitionsValue = previousSet.maxRepetitionsValue
+                workoutRoutineSet.weightValue = previousSet.weightValue
             } else {
                 workoutRoutineSet.minRepetitionsValue = 5
                 workoutRoutineSet.maxRepetitionsValue = 5

@@ -43,6 +43,16 @@ public class WorkoutSet: NSManagedObject, Codable {
         }
     }
     
+    /// The duration in seconds, only set for sets of time based exercises.
+    public var durationValue: Double? {
+        get {
+            duration?.doubleValue
+        }
+        set {
+            duration = newValue as NSNumber?
+        }
+    }
+    
     public var minTargetRepetitionsValue: Int16? {
         get {
             minTargetRepetitions?.int16Value
@@ -131,6 +141,7 @@ public class WorkoutSet: NSManagedObject, Codable {
         case minTargetRepetitions
         case maxTargetRepetitions
         case weight
+        case duration
         case rpe
         case tag
         case comment
@@ -149,6 +160,7 @@ public class WorkoutSet: NSManagedObject, Codable {
         uuid = try container.decodeIfPresent(UUID.self, forKey: .uuid) ?? UUID() // make sure we always have an UUID
         repetitionsValue = try container.decode(Int16.self, forKey: .repetitions)
         weightValue = try container.decode(Double.self, forKey: .weight)
+        durationValue = try container.decodeIfPresent(Double.self, forKey: .duration)
         rpeValue = try container.decodeIfPresent(Double.self, forKey: .rpe)
         tagValue = WorkoutSetTag(rawValue: try container.decodeIfPresent(String.self, forKey: .tag) ?? "")
         comment = try container.decodeIfPresent(String.self, forKey: .comment)
@@ -162,6 +174,7 @@ public class WorkoutSet: NSManagedObject, Codable {
         try container.encode(uuid ?? UUID(), forKey: .uuid)
         try container.encode(repetitionsValue, forKey: .repetitions)
         try container.encode(weightValue, forKey: .weight)
+        try container.encodeIfPresent(durationValue, forKey: .duration)
         try container.encodeIfPresent(rpeValue, forKey: .rpe)
         try container.encodeIfPresent(tagValue?.rawValue, forKey: .tag)
         try container.encodeIfPresent(comment, forKey: .comment)
@@ -178,8 +191,21 @@ extension WorkoutSet {
 //        numberFormatter.minimumFractionDigits = unit.defaultFractionDigits
 //        let weightInUnit = WeightUnit.convert(weight: weight, from: .metric, to: unit)
 //        return "\(numberFormatter.string(from: weightInUnit as NSNumber) ?? String(format: "%\(unit.maximumFractionDigits).f")) \(unit.abbrev) × \(repetitions)"
-        return formatter.string(from: Measurement(value: weightValue, unit: UnitMass.kilograms).converted(to: unit)) + " × \(repetitionsValue)"
+        let weight = formatter.string(from: Measurement(value: weightValue, unit: UnitMass.kilograms).converted(to: unit))
+        if let duration = durationValue {
+            let time = Self.durationFormatter.string(from: duration) ?? "\(Int(duration))"
+            return weightValue > 0 ? weight + " × " + time : time
+        }
+        return weight + " × \(repetitionsValue)"
     }
+    
+    private static let durationFormatter: DateComponentsFormatter = {
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .positional
+        formatter.allowedUnits = [.minute, .second]
+        formatter.zeroFormattingBehavior = .pad
+        return formatter
+    }()
     
     public func logTitle(unit: UnitMass, formatter: MeasurementFormatter) -> String {
         let title = displayTitle(unit: unit, formatter: formatter)

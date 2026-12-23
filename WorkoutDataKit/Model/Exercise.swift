@@ -21,6 +21,7 @@ public struct Exercise: Hashable {
     public let tips: [String]
     public let references: [String]
     public let pdfPaths: [String]
+    public var isTimeBased: Bool = false // sets are logged with a duration instead of repetitions
 }
 
 // MARK: - Muscle Names
@@ -96,6 +97,11 @@ extension Exercise {
     public enum ExerciseType: CaseIterable {
         case barbell
         case dumbbell
+        case kettlebell
+        case medicineBall
+        case cable
+        case machine
+        case bodyweight
         case other
         
         public var title: String {
@@ -104,6 +110,16 @@ extension Exercise {
                 return "barbell based"
             case .dumbbell:
                 return "dumbbell based"
+            case .kettlebell:
+                return "kettlebell"
+            case .medicineBall:
+                return "medicine ball"
+            case .cable:
+                return "cable"
+            case .machine:
+                return "machine"
+            case .bodyweight:
+                return "bodyweight"
             case .other:
                 return "other"
             }
@@ -115,6 +131,16 @@ extension Exercise {
                 return "barbell"
             case .dumbbell:
                 return "dumbbell"
+            case .kettlebell:
+                return "kettlebell"
+            case .medicineBall:
+                return "medicine ball"
+            case .cable:
+                return "cable"
+            case .machine:
+                return "machine"
+            case .bodyweight:
+                return "body"
             case .other:
                 return nil
             }
@@ -141,6 +167,9 @@ extension Exercise {
 
 // MARK: - Codable
 extension Exercise: Codable {
+    /// the string table with the translations of the built in descriptions, steps and tips
+    private static let textsTable = "ExerciseTexts"
+    
     private enum CodingKeys: String, CodingKey {
         case uuid
         case id
@@ -156,6 +185,7 @@ extension Exercise: Codable {
         case tips
         case references
         case pdf
+        case timeBased
 //        case png
     }
     
@@ -171,16 +201,17 @@ extension Exercise: Codable {
         if title != originalTitle {
             alias.append(originalTitle)
         }
-        let primer = try container.decodeIfPresent(String.self, forKey: .primer)
+        let primer = try container.decodeIfPresent(String.self, forKey: .primer)?.localized(table: Self.textsTable)
         let primary = try container.decode([String].self, forKey: .primary)
         let secondary = try container.decode([String].self, forKey: .secondary)
         let equipment = try container.decode([String].self, forKey: .equipment)
-        let steps = try container.decodeIfPresent([String].self, forKey: .steps) ?? []
-        let tips = try container.decodeIfPresent([String].self, forKey: .tips) ?? []
+        let steps = (try container.decodeIfPresent([String].self, forKey: .steps) ?? []).map { $0.localized(table: Self.textsTable) }
+        let tips = (try container.decodeIfPresent([String].self, forKey: .tips) ?? []).map { $0.localized(table: Self.textsTable) }
         let references = try container.decodeIfPresent([String].self, forKey: .references) ?? []
         let pdf = try container.decodeIfPresent([String].self, forKey: .pdf) ?? []
+        let timeBased = try container.decodeIfPresent(Bool.self, forKey: .timeBased) ?? false
         
-        self.init(uuid: uuid, everkineticId: id, title: title, alias: alias, description: primer, primaryMuscle: primary, secondaryMuscle: secondary, equipment: equipment, steps: steps, tips: tips, references: references, pdfPaths: pdf)
+        self.init(uuid: uuid, everkineticId: id, title: title, alias: alias, description: primer, primaryMuscle: primary, secondaryMuscle: secondary, equipment: equipment, steps: steps, tips: tips, references: references, pdfPaths: pdf, isTimeBased: timeBased)
     }
     
     // MARK: Encodalbe
@@ -198,5 +229,8 @@ extension Exercise: Codable {
         try container.encode(tips, forKey: .tips)
         try container.encode(references, forKey: .references)
         try container.encode(pdfPaths, forKey: .pdf)
+        if isTimeBased {
+            try container.encode(true, forKey: .timeBased)
+        }
     }
 }

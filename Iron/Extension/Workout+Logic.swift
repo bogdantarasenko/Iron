@@ -129,7 +129,8 @@ extension Workout {
                         newWorkoutSet.workoutExercise = newWorkoutExercise
                         newWorkoutSet.isCompleted = false
                         if !blank {
-                            let repetitions = workoutSet.repetitionsValue
+                            // the targets of time based sets are seconds
+                            let repetitions = workoutSet.durationValue.map { Int16(min($0, Double(WorkoutSet.MAX_REPETITIONS))) } ?? workoutSet.repetitionsValue
                             newWorkoutSet.minTargetRepetitionsValue = repetitions
                             newWorkoutSet.maxTargetRepetitionsValue = repetitions
                             // don't copy weight, RPE, tag, comment, etc.

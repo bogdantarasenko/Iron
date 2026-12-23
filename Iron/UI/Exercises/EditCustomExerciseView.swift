@@ -15,6 +15,12 @@ struct EditCustomExerciseView: View {
         var description: String
         var muscles: Set<ExerciseMuscle>
         var type: Exercise.ExerciseType
+        var steps: String = "" // one step per line
+        var isTimeBased: Bool = false
+        
+        var stepList: [String] {
+            steps.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
         
         struct ExerciseMuscle: Hashable {
             enum MuscleType {
@@ -49,7 +55,8 @@ struct EditCustomExerciseView: View {
         Form {
             Section {
                 TextField("Title", text: $exerciseValues.title)
-                TextField("Description (Optional)", text: $exerciseValues.description)
+                TextField("Description (Optional)", text: $exerciseValues.description, axis: .vertical)
+                    .lineLimit(1...6)
             }
             
             Section(header: Text("Muscles")) {
@@ -74,10 +81,18 @@ struct EditCustomExerciseView: View {
                 }
             }
             
-            Picker("Type", selection: $exerciseValues.type) {
-                ForEach(Exercise.ExerciseType.allCases, id: \.self) {
-                    Text($0.title.capitalized.localized).tag($0)
+            Section(header: Text("Steps")) {
+                TextField("One step per line (Optional)", text: $exerciseValues.steps, axis: .vertical)
+                    .lineLimit(2...12)
+            }
+            
+            Section(footer: Text("Sets of time-based exercises are logged with a duration instead of repetitions.")) {
+                Picker("Type", selection: $exerciseValues.type) {
+                    ForEach(Exercise.ExerciseType.allCases, id: \.self) {
+                        Text($0.title.capitalized.localized).tag($0)
+                    }
                 }
+                Toggle("Time-Based", isOn: $exerciseValues.isTimeBased)
             }
         }
         .sheet(isPresented: $showingMuscleSelectionSheet) {

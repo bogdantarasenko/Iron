@@ -21,6 +21,7 @@ struct ExerciseDetailView : View {
         case statistics
         case history
         case editExercise
+        case duplicateExercise
         
         var id: Self { self }
     }
@@ -33,6 +34,10 @@ struct ExerciseDetailView : View {
             return exerciseStatisticsSheet.typeErased
         case .editExercise:
             return EditCustomExerciseSheet(exercise: exercise)
+                .environmentObject(self.exerciseStore)
+                .typeErased
+        case .duplicateExercise:
+            return CreateCustomExerciseSheet(copying: exercise)
                 .environmentObject(self.exerciseStore)
                 .typeErased
         }
@@ -198,6 +203,9 @@ struct ExerciseDetailView : View {
         }
         Button("Statistics", systemImage: "chart.bar") {
             self.activeSheet = .statistics
+        }
+        Button("Duplicate", systemImage: "doc.on.doc") {
+            self.activeSheet = .duplicateExercise
         }
         if exerciseStore.isHidden(exercise: exercise) {
             Button("Unhide", systemImage: "eye") {

@@ -21,6 +21,14 @@ struct CreateCustomExerciseSheet: View {
         self.onCreate = onCreate
     }
     
+    /// Prefills the sheet with the values of an existing exercise.
+    init(copying exercise: Exercise, onCreate: @escaping (Exercise) -> Void = { _ in }) {
+        let primaryMuscle = exercise.primaryMuscle.map { EditCustomExerciseView.ExerciseValues.ExerciseMuscle(type: .primary, muscle: $0) }
+        let secondaryMuscle = exercise.secondaryMuscle.map { EditCustomExerciseView.ExerciseValues.ExerciseMuscle(type: .secondary, muscle: $0) }
+        _exerciseValues = State(initialValue: .init(title: String(format: "%@ Copy".localized, exercise.title), description: exercise.description ?? "", muscles: Set(primaryMuscle + secondaryMuscle), type: exercise.type, steps: exercise.steps.joined(separator: "\n"), isTimeBased: exercise.isTimeBased))
+        self.onCreate = onCreate
+    }
+    
     private var canSave: Bool {
         let title = exerciseValues.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return false }
@@ -43,7 +51,7 @@ struct CreateCustomExerciseSheet: View {
                 .filter { $0.type == .secondary }
                 .sorted { $0.shortDisplayTitle < $1.shortDisplayTitle }
                 .map { $0.muscle }
-            self.exerciseStore.createCustomExercise(title: title, description: description.isEmpty ? nil : description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, type: self.exerciseValues.type)
+            self.exerciseStore.createCustomExercise(title: title, description: description.isEmpty ? nil : description, primaryMuscle: primaryMuscle, secondaryMuscle: secondaryMuscle, type: self.exerciseValues.type, steps: self.exerciseValues.stepList, isTimeBased: self.exerciseValues.isTimeBased)
             self.dismiss()
             if let exercise = self.exerciseStore.customExercises.first(where: { $0.title == title }) {
                 self.onCreate(exercise)

@@ -156,7 +156,7 @@ struct RestTimerView: View {
                     self.showCustomTimerSelector = false
                 }
             }
-            Button("Back") {
+            Button("Back (navigation)") { // separate key, "Back" is the muscle group
                 self.showCustomTimerSelector = false
             }
             .buttonStyle(.glass)

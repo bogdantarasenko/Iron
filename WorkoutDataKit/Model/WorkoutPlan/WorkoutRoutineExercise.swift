@@ -20,6 +20,10 @@ public class WorkoutRoutineExercise: NSManagedObject, Codable {
     }
     
     public var subtitle: String? {
+        subtitle(isTimeBased: false)
+    }
+    
+    public func subtitle(isTimeBased: Bool) -> String? {
         guard let workoutRoutineSets = workoutRoutineSets?.compactMap({ $0 as? WorkoutRoutineSet }) else { return nil }
         
         if let firstSet = workoutRoutineSets.first {
@@ -48,7 +52,7 @@ public class WorkoutRoutineExercise: NSManagedObject, Codable {
                     }
                 }
                 if let reps = reps() {
-                    return String(format: "%lld sets of %@ reps".localized, workoutRoutineSets.count, reps)
+                    return String(format: (isTimeBased ? "%lld sets of %@ sec" : "%lld sets of %@ reps").localized, workoutRoutineSets.count, reps)
                 }
             }
         }

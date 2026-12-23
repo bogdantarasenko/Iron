@@ -80,6 +80,7 @@ public class WorkoutRoutine: NSManagedObject, Codable {
                         workoutSet.isCompleted = false
                         workoutSet.maxTargetRepetitions = workoutRoutineSet.maxRepetitions
                         workoutSet.minTargetRepetitions = workoutRoutineSet.minRepetitions
+                        workoutSet.weight = workoutRoutineSet.weight // the programmed weight, if any
                         workoutSet.tagValue = workoutRoutineSet.tagValue
                         workoutSet.comment = workoutRoutineSet.comment
                     }
